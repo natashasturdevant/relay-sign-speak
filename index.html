@@ -1303,7 +1303,7 @@ async function ssHash(t){ try{ const b=await crypto.subtle.digest('SHA-256',new 
 function ssPill(state,msg){ const p=$('#ssPill'); if(!p) return; p.dataset.s=state; p.title=msg||''; $('#ssPillT').textContent=msg||'Sign-Speak'; }
 
 /* ---- pre-rendered avatar videos (ss/manifest.json: {"English text":"file.mp4"}) ---- */
-fetch('ss/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{ for(const k in m) SS.pregen[ssNorm(k)]='ss/'+m[k]; }).catch(()=>{});
+fetch('ss/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{ for(const k in m) SS.pregen[ssNorm(k)]='ss/'+m[k]; }).catch(()=>{});
 if(SS.on){ ssPill('ok','Sign-Speak'); fetch(SS_API+'/models',{headers:{Authorization:'Bearer '+SS_KEY}}).then(r=>{ if(r.status===401||r.status===403) ssPill('err','Sign-Speak key was not accepted'); }).catch(()=>ssPill('err','Sign-Speak is unreachable')); }
 else ssPill('off','Sign-Speak off · demo mode');
 
