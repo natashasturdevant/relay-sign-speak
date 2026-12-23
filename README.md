@@ -2,7 +2,7 @@
 
 Relay is a tablet app for emergency rooms. It lets a Deaf patient and a hearing doctor talk to each other in real time, without waiting for an interpreter to arrive.
 
-**Live demo:** https://natashasturdevant.github.io/relay-sign-speak/ (use Chrome, and allow the camera and microphone)
+**Live demo:** https://natashasturdevant.github.io/relay-sign-speak/ (use Chrome, and allow the camera and microphone). It opens on a 3D model of the two-sided Relay tablet stand. Drag to turn it, then tap **Start as Samantha** to enter the patient side. To skip the 3D intro, add `?skipintro` to the address.
 
 ## The problem
 
@@ -17,6 +17,7 @@ In an ER, a Deaf patient often waits a long time for an in-person ASL interprete
 | **The patient signs and the doctor reads English.** The front camera streams to Sign-Speak, and the English appears in the patient's message box as she signs. She checks it, then sends it, and the tablet speaks it aloud. | `POST /v1/realtime/client_secrets` and `POST /v1/realtime/calls` (WebRTC), with **IRIS 5** (`iris.5.glance`, and `iris.5.glimpse` for live interim text). Events arrive on the `sign-speak-events` data channel. | Patient → Live Conversation → the hand button, then **Start signing** / **Done signing** |
 | **Backup when live recognition can't run.** Relay records the signing as a clip and sends it for translation. | `POST /v1/sign/translations` (`iris.5.glance`, with a `hint` about the ER visit), then `GET /v1/sign/translations/{id}` until it's done | Same button. It switches over by itself if the real-time call fails. |
 | **The doctor speaks or types, and Samantha sees ASL.** The doctor's words become a Sign-Speak avatar video that plays on the patient side. | `POST /v1/sign/generations` (`slg.3.md`, avatar `v2-subject-1`, solid background), then `GET /v1/sign/generations/{id}` until it's done | Provider → Talk to Samantha. Under each message the doctor sees "ASL video ready for Samantha". |
+| **The "What is this?" page signs itself.** When a patient reaches the page that explains Relay's three features, a Sign-Speak avatar explains each one in ASL and the matching card lights up. | `POST /v1/sign/generations`, rendered once and saved in `ss/` | Patient → after setup → What is this? |
 | **Instructions in ASL.** Each step of the on-screen guide is explained by the Sign-Speak avatar, for patients who don't read English well. | `POST /v1/sign/generations`. The 26 fixed lines (the walkthrough steps, the doctor's scripted lines and the quick-action replies) were rendered once and saved in `ss/` with a `manifest.json`, so a visit doesn't spend credits on them. | The guide opens after setup and from the **?** help button. |
 
 The doctor's speech is turned into text by Chrome's built-in speech recognition, and the patient's English is spoken by the browser.
