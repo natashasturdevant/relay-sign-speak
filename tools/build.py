@@ -33,7 +33,7 @@ rep("""function maybeAutoSign(fromToggle){
 ""","""function maybeAutoSign(fromToggle){
   if(SS.on&&!SS.rtFailed) return;
 """)
-rep("  const m=commit({from:'patient',kind,text});","  const m=commit({from:'patient',kind,text});\n  if(kind==='signed'&&SS.on&&!SS.rtFailed){ S.liveMode=true; if(SS.state==='ready') ssLabel(SS.auto?'Watching for signing…':'Tap Start, then sign'); }")
+rep("  const m=commit({from:'patient',kind,text});","  const m=commit({from:'patient',kind,text});\n  if(kind==='signed'&&SS.on&&!SS.rtFailed){ if(SS.state==='ready') ssLabel(SS.auto?'Watching for signing…':'Tap Start, then sign'); }")
 rep("  renderAvatar();\n}\n","  renderAvatar(); ssBtn();\n}\n")
 rep("function restart(){ ","function restart(){ ssRtStop(); SS.ev++; $('#ssWait').hidden=true; ")
 rep("    case 'sign': toggleSign(); break;","    case 'sign': toggleSign(); break;\n    case 'ss-go': ssGo(); break;")

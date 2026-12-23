@@ -31,6 +31,9 @@ The doctor's speech is turned into text by Chrome's built-in speech recognition,
 
 The Sign-Speak code is in `src/signspeak.js`. `build.py` puts it into `index.html`.
 
+## Guided demo and a doctor who answers
+A first-time visitor is guided step by step: setup, the ASL "What is this?" page, the walkthrough, then opening **Live Conversation**. Dr. Cain introduces himself, the guide suggests tapping **"I don't understand"**, and then it asks you to **sign your question**. Whatever you sign, IRIS 5 turns into English, and Dr. Cain answers. Relay matches the English to about 20 common ER topics (why blood is drawn, pain, wait time, eating and drinking, the bathroom, family, going home, medicine, allergies, breathing, and more) and plays the answer in ASL with the Sign-Speak avatar. Every answer was rendered ahead of time, so it plays right away. Add `?noguide` to the address to turn the guide off.
+
 ## What was built before the hackathon (prior work)
 - The Relay concept, user research and Figma design system, made for an ADES 5420 course project.
 - The clickable tablet prototype: patient and provider flows, setup, quick actions, interpreter ordering, the VRI screen, the on-screen keyboard and display settings.
