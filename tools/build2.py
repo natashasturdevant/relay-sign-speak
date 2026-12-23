@@ -99,6 +99,12 @@ let S;
 # live conversation opens with the ASL avatar and signing (camera) on
 rep("started:false,setupDone:false,mode:'cap',","started:false,setupDone:false,mode:'av',")
 rep("function goP(p){ ","function goP(p){ if(p==='live'&&S.p!=='live') setTimeout(()=>{ if(S.p==='live'&&S.view==='patient'&&!S.signOn) toggleSign(); },350); ")
+# "Powered by Sign-Speak" next to the Live Conversation heading
+rep("  else if(S.p==='live'){ t.textContent='Live Conversation'; t.dataset.k=''; }",
+    "  else if(S.p==='live'){ if(t.dataset.k!=='live'){ t.innerHTML='Live Conversation<a class=\"ssby\" href=\"https://www.sign-speak.com\" target=\"_blank\" rel=\"noopener\"><span class=\"ms\">sign_language</span>Powered by Sign-Speak</a>'; t.dataset.k='live'; } }")
+rep(".phead h1 b{font-weight:700;color:var(--blue-800);margin-left:.25em}",".phead h1 b{font-weight:700;color:var(--blue-800);margin-left:.25em}\n.phead h1 .ssby{display:inline-flex;align-items:center;gap:8px;margin-left:28px;height:44px;padding:0 18px 0 14px;border-radius:22px;background:var(--blue-50);border:1.5px solid #cfe9f7;color:var(--blue-800);font-size:20px;font-weight:600;text-decoration:none;letter-spacing:0;align-self:center}\n.phead h1 .ssby .ms{font-size:24px;color:var(--accent)}")
+rep("  else t.textContent='Video Remote Interpreter';","  else { t.textContent='Video Remote Interpreter'; t.dataset.k=''; }")
+rep("By Sign Language AI","By Sign-Speak")
 open('index.html','w').write(s)
 open('/tmp/app3.js','w').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))
 print('ok',len(s))
