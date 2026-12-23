@@ -1544,7 +1544,7 @@ $('#oaTile').addEventListener('click',()=>onbPlay(0));
 let S;
 function fresh(prev){
   const prefs={}; for(const k in PREF) prefs[k]={...PREF[k],sel:[...PREF[k].sel]};
-  return {view:'patient',p:'splash',v:'splash',started:false,setupDone:false,mode:'cap',messages:[],step:0,busy:false,live:null,
+  return {view:'patient',p:'splash',v:'splash',started:false,setupDone:false,mode:'av',messages:[],step:0,busy:false,live:null,
     sound:prev?prev.sound:true,ts:1,bright:1,contrast:'Light Mode',slow:false,prefs,overlay:null,qaSize:prev?prev.qaSize:'def',signing:false,signOn:false,replyPending:false,draftReady:false,draftKind:null,draftStep:null,fixId:null,
     speakingId:null,av:null,qa:QA_BASE.map(q=>({...q})),noteClosed:false,gen:prev?prev.gen+1:1,idSeq:1,saidQa:null,autoSend:true,vriFull:false,vriCap:true,needNow:false,badge:false,editing:false,seen:{}};
 }
@@ -2004,7 +2004,7 @@ function bindSliders(){ $$('#overlay .slider').forEach(sl=>{
 /* ---------- actions ---------- */
 let vriTimer=null, vriClock=null;
 function setView(v){ resetAuto(); S.view=v; if(S.overlay){ S.overlay=null; $('#overlay').hidden=true; } if(v==='provider'){ if(S.setupDone&&['splash','signin','handoff'].includes(S.v)) S.v='locked'; } show(); tick(); }
-function goP(p){ if(p!=='onboard'&&S.p==='onboard') onbStop(true); if(p==='onboard') setTimeout(()=>{ if(S.p==='onboard'&&!ONB.closed) onbPlay(0); },700); if(p!=='live'&&S.p==='live'){ cancelSign(); S.signOn=false; } S.p=p; show(); tick(); if(p==='live'){ avPoster(); maybeAutoSign(); } if(p==='live'&&S.mode==='av'&&!S.av){ const l=[...S.messages].reverse().find(x=>x.from==='doctor'); if(l) avatarPlay(aslOf(l),l.id); } }
+function goP(p){ if(p==='live'&&S.p!=='live') setTimeout(()=>{ if(S.p==='live'&&S.view==='patient'&&!S.signOn) toggleSign(); },350); if(p!=='onboard'&&S.p==='onboard') onbStop(true); if(p==='onboard') setTimeout(()=>{ if(S.p==='onboard'&&!ONB.closed) onbPlay(0); },700); if(p!=='live'&&S.p==='live'){ cancelSign(); S.signOn=false; } S.p=p; show(); tick(); if(p==='live'){ avPoster(); maybeAutoSign(); } if(p==='live'&&S.mode==='av'&&!S.av){ const l=[...S.messages].reverse().find(x=>x.from==='doctor'); if(l) avatarPlay(aslOf(l),l.id); } }
 function setMode(m){ S.mode=m; renderLive(); renderMsgs(); avPoster(); if(m==='av'&&S.live&&S.live.who==='doctor'){ const st=SCRIPT[S.step]; if(st&&st.who==='doctor'){ avatarPlay(aslOf(st),'live'); return; } } if(m==='av'&&(!S.av||!S.av.playing)){ const l=[...S.messages].reverse().find(x=>x.from==='doctor'); if(l) avatarPlay(aslOf(l),l.id); } }
 function restart(){ ssRtStop(); SS.ev++; $('#ssWait').hidden=true; if(PV.listening&&PV.dict) PV.dict.stop().catch(()=>{}); PV.listening=false; PV.base=''; PV.final=''; PV.partial=''; clearTimeout(PV.sendTimer); if(WT.on) wtEnd(); resetAuto(); clearTimeout(vriTimer); clearInterval(vriClock); avStop(); AV.poster=false; vriStop(); signTimers.forEach(clearTimeout); stopVoice(); const yl=$('#selfView .you'); yl.classList.remove('gl'); yl.textContent='Automatically detecting signing';
   S=fresh(S); $('#draft').value=''; autosize(); $('#overlay').hidden=true; $('#overlay').innerHTML='';

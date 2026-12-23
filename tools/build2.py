@@ -96,6 +96,9 @@ $('#oaTile').addEventListener('click',()=>onbPlay(0));
 
 let S;
 """)
+# live conversation opens with the ASL avatar and signing (camera) on
+rep("started:false,setupDone:false,mode:'cap',","started:false,setupDone:false,mode:'av',")
+rep("function goP(p){ ","function goP(p){ if(p==='live'&&S.p!=='live') setTimeout(()=>{ if(S.p==='live'&&S.view==='patient'&&!S.signOn) toggleSign(); },350); ")
 open('index.html','w').write(s)
 open('/tmp/app3.js','w').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))
 print('ok',len(s))
