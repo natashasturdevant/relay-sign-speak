@@ -2075,10 +2075,9 @@ function sendDraft(){
   if(S.p==='live'&&G.quick) G.sent=true;
   d.value=''; autosize(); S.draftReady=false; S.draftKind=null; S.draftStep=null;
   render(); const gen=S.gen;
-  say(text,'patient',m.id).then(()=>{ if(gen!==S.gen||S.liveMode) return;
-    if(!scripted&&!SCRIPT[S.step]&&S.view==='patient'&&!S.busy){ setTimeout(()=>{ if(gen===S.gen&&!S.busy) runDoctor(convReply(text),true); },500); }
-    else if(!scripted&&SCRIPT[S.step]&&SCRIPT[S.step].who!=='doctor'&&S.view==='patient'&&!S.busy){ setTimeout(()=>{ if(gen===S.gen&&!S.busy) runDoctor(convReply(text),true); },500); }
-  });
+  say(text,'patient',m.id).then(async()=>{ if(gen!==S.gen||S.liveMode||scripted||S.view!=='patient') return;
+    await wait(500); while(S.busy){ await wait(300); if(gen!==S.gen) return; }
+    if(gen===S.gen&&S.view==='patient') runDoctor(convReply(text),true); });
   tick();
 }
 function micTap(){

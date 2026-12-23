@@ -27,6 +27,9 @@ rep("  const q=S.qa[i]; if(!q) return; const st=SCRIPT[S.step], gen=S.gen;","  c
 rep("    case 'restart': restart(); break;","    case 'restart': restart(); guideReset(); break;\n    case 'gd-skip': case 'gd-done': G.on=false; guideTick(); break;")
 rep("applyQaSize();\nsetAspect(true);","applyQaSize();\nsetAspect(true); setInterval(guideTick,300);")
 rep("window.__relay={texts:()=>({","window.__relay={conv:()=>CONV_TEXTS,texts:()=>({")
+s=re.sub(r"  say\(text,'patient',m\.id\)\.then\(\(\)=>\{ if\(gen!==S\.gen\|\|S\.liveMode\) return;\n.*?\n.*?\n  \}\);",
+ "  say(text,'patient',m.id).then(async()=>{ if(gen!==S.gen||S.liveMode||scripted||S.view!=='patient') return;\n    await wait(500); while(S.busy){ await wait(300); if(gen!==S.gen) return; }\n    if(gen===S.gen&&S.view==='patient') runDoctor(convReply(text),true); });",s,count=1,flags=re.S)
+assert "runDoctor(convReply(text),true); });" in s
 open('index.html','w').write(s)
 open('/tmp/app4.js','w').write(max(re.findall(r'<script>(.*?)</script>',s,re.S),key=len))
 print('ok',len(s))
