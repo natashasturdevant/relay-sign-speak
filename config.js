@@ -9,5 +9,5 @@ window.RELAY_CONFIG = {
   avatarModel: 'slg.3.md',             // Sign-Speak avatar model
   avatar: 'v2-subject-1',              // v2 avatars support a solid background
   background: '#137077',               // matches Relay's avatar stage
-  feedbackEmail: ''      // where "Tell me what you think" sends feedback
+  feedbackEmail: 'natashasturdevant@gmail.com'      // where "Tell me what you think" sends feedback
 };
