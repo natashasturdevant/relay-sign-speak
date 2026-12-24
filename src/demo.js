@@ -81,14 +81,14 @@ function guideStep(){
         if(S.step<3||busy) return {t:'#astage',m:'Dr. Cain is talking. His words play here in <b>ASL</b>, with captions.',side:'right'};
         return {t:'#qaList .qab[data-q="'+Math.max(0,helpIdx)+'"]',m:'Didn’t follow all that? Tap <b>“I don’t understand.”</b> Relay says it out loud for you.'}; }
       if(!G.sent){
-        if(busy) return {t:'#astage',m:'Dr. Cain is answering in ASL…',side:'right'};
+        if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right'};
         const d=$('#draft');
         if(S.draftReady&&d.value.trim()) return {t:'#sendBtn',m:'Check the English. Fix it if you need to, then tap <b>send</b>. Relay reads it aloud.'};
         if(!S.signOn) return {t:'#signBtn',m:'Tap the hand to turn on <b>signing</b>.'};
         const go=$('#ssGo');
         if(go&&!go.hidden) return {t:'#ssGo',m:(SS.state==='signing'||SS.state==='rec')?'Sign now. Tap <b>Done signing</b> when you finish.':'Now ask your question in ASL. Tap <b>Start signing</b> and sign it (try “WHY DRAW BLOOD?”). You can also type it.',side:'right'};
         return {t:'#selfView',m:'Sign your question to the camera, or type it in the box.',side:'right'}; }
-      if(busy) return {t:'#astage',m:'Dr. Cain is answering in ASL…',side:'right'};
+      if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right'};
       return {t:null,m:'That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. To be the doctor, tap <b>Provider</b> at the top.',end:true}; }
   }
   return null;
