@@ -8,5 +8,6 @@ window.RELAY_CONFIG = {
   interimModel: 'iris.5.glimpse',      // fast interim text while signing
   avatarModel: 'slg.3.md',             // Sign-Speak avatar model
   avatar: 'v2-subject-1',              // v2 avatars support a solid background
-  background: '#137077'                // matches Relay's avatar stage
+  background: '#137077',               // matches Relay's avatar stage
+  feedbackEmail: ''      // where "Tell me what you think" sends feedback
 };

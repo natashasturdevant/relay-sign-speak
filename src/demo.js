@@ -69,7 +69,7 @@ function guideStep(){
   if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')) return null;
   const helpIdx=S.qa.findIndex(q=>q.icon==='help');
   switch(S.p){
-    case 'splash': return {t:'[data-a="p-yes"]',m:'You are Samantha, a Deaf patient in the ER. Tap <b>Yes</b> to begin.'};
+    case 'splash': return {t:'[data-a="p-yes"]',m:'You are Samantha, a Deaf patient in the ER. Tap <b>Yes</b> to begin.',side:'right'};
     case 'fix': return null;
     case 'setup1': return {t:'[data-a="s1-next"]',m:'Tell Relay about yourself. Pick anything that fits, then tap <b>Next</b>. This is just a prototype, so <b>nothing you enter is saved</b>.'};
     case 'setup2': return {t:'[data-a="s2-next"]',m:'Choose how you like to communicate, then tap <b>Submit</b>.'};
