@@ -17,7 +17,7 @@ const SS={on:!!SS_KEY,state:'off',note:'',pc:null,dc:null,cs:null,callUrl:null,m
 async function ssFetch(path,opts){ opts=opts||{};
   const r=await fetch(SS_API+path,Object.assign({},opts,{headers:Object.assign({Authorization:'Bearer '+SS_KEY},opts.headers||{})}));
   let body=null; try{ body=await r.json(); }catch(e){}
-  if(!r.ok){ const e=new Error((body&&body.error&&body.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=body&&body.error&&body.error.code; if(r.status===402) SS.credits=false; throw e; }
+  if(!r.ok){ const e=new Error((body&&body.error&&body.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=body&&body.error&&body.error.code; if(r.status===402){ SS.credits=false; ssPill('err'); } throw e; }
   return body; }
 function ssProblem(e){ if(!e) return 'Sign-Speak is unavailable';
   if(e.status===402) return 'Sign-Speak is out of credits'; if(e.status===401||e.status===403) return 'Sign-Speak key was not accepted';
@@ -25,7 +25,10 @@ function ssProblem(e){ if(!e) return 'Sign-Speak is unavailable';
 function ssNorm(t){ return String(t||'').replace(/\s+/g,' ').trim(); }
 function aslText(asl){ return ssNorm((asl||[]).map(x=>x.s).join(' ')); }
 async function ssHash(t){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ return String(Date.now()); } }
-function ssPill(state,msg){ const p=$('#ssPill'); if(!p) return; p.dataset.s=state; p.title=msg||''; $('#ssPillT').textContent=msg||'Sign-Speak'; }
+/* The status pill stays hidden unless the account is out of credits. */
+function ssPill(state,msg){ const p=$('#ssPill'); if(!p) return; if(/out of credits/i.test(msg||'')) SS.credits=false;
+  const out=SS.credits===false; p.hidden=!out; if(!out) return;
+  const t='Out of Sign-Speak credits · playing pre-loaded ASL videos'; p.dataset.s='err'; p.title=t; $('#ssPillT').textContent=t; }
 
 /* ---- pre-rendered avatar videos (ss/manifest.json: {"English text":"file.mp4"}) ---- */
 fetch('ss/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{ for(const k in m) SS.pregen[ssNorm(k)]='ss/'+m[k]; }).catch(()=>{});
@@ -134,7 +137,7 @@ function ssEvent(ev){
     case 'slr.transcript.done': d.value=ssNorm(ev.text); autosize(); S.signing=false; S.draftKind='signed'; S.draftStep=null; S.draftReady=!!d.value.trim();
       ssSet('ready',d.value.trim()?'Checking with IRIS 5…':'No signs caught · try again'); render(); ssRefine(d.value); break;
     case 'slr.stopped': if(SS.state==='stopping'&&!S.draftReady){ S.signing=false; ssSet('ready','Tap Start, then sign'); render(); } break;
-    case 'session.ended': ssRtStop(); ssSet('off',({expired:'Session timed out · tap the hand to restart',quota_exceeded:'Sign-Speak is out of credits',waiting_timeout:'Sign-Speak is busy · try again'})[ev.reason]||'Signing session ended'); if(S.signOn){ S.signOn=false; render(); } break;
+    case 'session.ended': if(ev.reason==='quota_exceeded'){ SS.credits=false; ssPill('err'); } ssRtStop(); ssSet('off',({expired:'Session timed out · tap the hand to restart',quota_exceeded:'Sign-Speak is out of credits',waiting_timeout:'Sign-Speak is busy · try again'})[ev.reason]||'Signing session ended'); if(S.signOn){ S.signOn=false; render(); } break;
     case 'error': if(ev.fatal){ ssRtStop(); ssFallback((ev.error&&ev.error.message)||'Sign-Speak error'); } break;
   }
 }

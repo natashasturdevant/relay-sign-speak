@@ -472,7 +472,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .selfv .ssgo.on{background:var(--red)}
 .selfv .ssgo:disabled{opacity:.7}
 .selfv:has(.ssgo:not([hidden])) .you{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.sspill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:600 14px var(--font);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sspill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:600 14px var(--font);max-width:480px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sspill[hidden]{display:none}
 .sspill i{width:9px;height:9px;border-radius:50%;flex:none;background:#9aa6ae}
 .sspill[data-s=ok] i{background:#3ddc84}.sspill[data-s=err] i{background:#ff6b6b}
 @media (prefers-reduced-motion: reduce){.sswait .spin{animation:none}}
@@ -827,7 +828,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
       <button id="tabP" class="on" data-a="view-patient">Patient</button>
       <button id="tabV" data-a="view-provider">Provider</button>
     </div>
-    <span class="sspill" id="ssPill" data-s="off"><i></i><span id="ssPillT">Sign-Speak</span></span>
+    <span class="sspill" id="ssPill" data-s="off" hidden role="status"><i></i><span id="ssPillT">Sign-Speak</span></span>
     <button class="tbtn ico" id="soundBtn" data-a="sound" aria-label="Sound on" title="Sound on"><span class="ms">volume_up</span></button>
     <button class="tbtn ico" data-a="restart" aria-label="Restart" title="Restart"><span class="ms">restart_alt</span></button>
   </header>
@@ -1381,7 +1382,7 @@ const SS={on:!!SS_KEY,state:'off',note:'',pc:null,dc:null,cs:null,callUrl:null,m
 async function ssFetch(path,opts){ opts=opts||{};
   const r=await fetch(SS_API+path,Object.assign({},opts,{headers:Object.assign({Authorization:'Bearer '+SS_KEY},opts.headers||{})}));
   let body=null; try{ body=await r.json(); }catch(e){}
-  if(!r.ok){ const e=new Error((body&&body.error&&body.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=body&&body.error&&body.error.code; if(r.status===402) SS.credits=false; throw e; }
+  if(!r.ok){ const e=new Error((body&&body.error&&body.error.message)||('HTTP '+r.status)); e.status=r.status; e.code=body&&body.error&&body.error.code; if(r.status===402){ SS.credits=false; ssPill('err'); } throw e; }
   return body; }
 function ssProblem(e){ if(!e) return 'Sign-Speak is unavailable';
   if(e.status===402) return 'Sign-Speak is out of credits'; if(e.status===401||e.status===403) return 'Sign-Speak key was not accepted';
@@ -1389,7 +1390,10 @@ function ssProblem(e){ if(!e) return 'Sign-Speak is unavailable';
 function ssNorm(t){ return String(t||'').replace(/\s+/g,' ').trim(); }
 function aslText(asl){ return ssNorm((asl||[]).map(x=>x.s).join(' ')); }
 async function ssHash(t){ try{ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].slice(0,12).map(x=>x.toString(16).padStart(2,'0')).join(''); }catch(e){ return String(Date.now()); } }
-function ssPill(state,msg){ const p=$('#ssPill'); if(!p) return; p.dataset.s=state; p.title=msg||''; $('#ssPillT').textContent=msg||'Sign-Speak'; }
+/* The status pill stays hidden unless the account is out of credits. */
+function ssPill(state,msg){ const p=$('#ssPill'); if(!p) return; if(/out of credits/i.test(msg||'')) SS.credits=false;
+  const out=SS.credits===false; p.hidden=!out; if(!out) return;
+  const t='Out of Sign-Speak credits · playing pre-loaded ASL videos'; p.dataset.s='err'; p.title=t; $('#ssPillT').textContent=t; }
 
 /* ---- pre-rendered avatar videos (ss/manifest.json: {"English text":"file.mp4"}) ---- */
 fetch('ss/manifest.json',{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(m=>{ for(const k in m) SS.pregen[ssNorm(k)]='ss/'+m[k]; }).catch(()=>{});
@@ -1498,7 +1502,7 @@ function ssEvent(ev){
     case 'slr.transcript.done': d.value=ssNorm(ev.text); autosize(); S.signing=false; S.draftKind='signed'; S.draftStep=null; S.draftReady=!!d.value.trim();
       ssSet('ready',d.value.trim()?'Checking with IRIS 5…':'No signs caught · try again'); render(); ssRefine(d.value); break;
     case 'slr.stopped': if(SS.state==='stopping'&&!S.draftReady){ S.signing=false; ssSet('ready','Tap Start, then sign'); render(); } break;
-    case 'session.ended': ssRtStop(); ssSet('off',({expired:'Session timed out · tap the hand to restart',quota_exceeded:'Sign-Speak is out of credits',waiting_timeout:'Sign-Speak is busy · try again'})[ev.reason]||'Signing session ended'); if(S.signOn){ S.signOn=false; render(); } break;
+    case 'session.ended': if(ev.reason==='quota_exceeded'){ SS.credits=false; ssPill('err'); } ssRtStop(); ssSet('off',({expired:'Session timed out · tap the hand to restart',quota_exceeded:'Sign-Speak is out of credits',waiting_timeout:'Sign-Speak is busy · try again'})[ev.reason]||'Signing session ended'); if(S.signOn){ S.signOn=false; render(); } break;
     case 'error': if(ev.fatal){ ssRtStop(); ssFallback((ev.error&&ev.error.message)||'Sign-Speak error'); } break;
   }
 }

@@ -55,7 +55,7 @@ rep("""function wtPlay(st){
 rep('<div class="selfv camslot" id="selfView"><span class="scan"></span><span class="you">Automatically detecting signing</span></div>',
     '<div class="selfv camslot" id="selfView"><span class="scan"></span><span class="you">Automatically detecting signing</span><button class="ssgo" id="ssGo" data-a="ss-go" hidden>Start signing</button></div>')
 rep('<div class="afs" id="afs" hidden>','<div class="sswait" id="ssWait" hidden><span class="spin"></span><span id="ssWaitT">Sign-Speak is preparing the ASL…</span></div><div class="afs" id="afs" hidden>')
-rep('<button class="tbtn ico" id="soundBtn"','<span class="sspill" id="ssPill" data-s="off"><i></i><span id="ssPillT">Sign-Speak</span></span>\n    <button class="tbtn ico" id="soundBtn"')
+rep('<button class="tbtn ico" id="soundBtn"','<span class="sspill" id="ssPill" data-s="off" hidden role="status"><i></i><span id="ssPillT">Sign-Speak</span></span>\n    <button class="tbtn ico" id="soundBtn"')
 # CSS
 rep('.astage video.on{opacity:1}','''.astage video.on{opacity:1}
 .astage.ssv video{height:100%;-webkit-mask-image:none;mask-image:none}
@@ -67,7 +67,8 @@ rep('.astage video.on{opacity:1}','''.astage video.on{opacity:1}
 .selfv .ssgo.on{background:var(--red)}
 .selfv .ssgo:disabled{opacity:.7}
 .selfv:has(.ssgo:not([hidden])) .you{max-width:150px;overflow:hidden;text-overflow:ellipsis}
-.sspill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:600 14px var(--font);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sspill{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:600 14px var(--font);max-width:480px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sspill[hidden]{display:none}
 .sspill i{width:9px;height:9px;border-radius:50%;flex:none;background:#9aa6ae}
 .sspill[data-s=ok] i{background:#3ddc84}.sspill[data-s=err] i{background:#ff6b6b}
 @media (prefers-reduced-motion: reduce){.sswait .spin{animation:none}}''')
