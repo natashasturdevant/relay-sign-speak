@@ -66,7 +66,7 @@ function convReply(said){
 const G={on:!/[?&]noguide\b/.test(location.search),quick:false,sent:false,done:false,timer:null,key:''};
 function guideReset(){ G.on=!/[?&]noguide\b/.test(location.search); G.quick=false; G.sent=false; G.done=false; G.key=''; }
 function guideStep(){
-  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')) return null;
+  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')) return null;
   const helpIdx=S.qa.findIndex(q=>q.icon==='help');
   switch(S.p){
     case 'splash': return {t:'[data-a="p-yes"]',m:'You are Samantha, a Deaf patient in the ER. Tap <b>Yes</b> to begin.'};

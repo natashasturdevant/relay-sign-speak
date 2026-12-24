@@ -22,7 +22,8 @@ rep('<div id="tcur" aria-hidden="true"></div>','''<div id="tcur" aria-hidden="tr
       <button class="intro-go" id="introGo">Start as Samantha<span class="ms">arrow_forward</span></button>
       <small>Drag the model to turn it · Use Chrome and allow the camera and microphone</small>
     </div>
-  </div>''')
+  </div>
+  <div class="story" id="story" hidden role="status" aria-live="polite"><p class="s-eye">2:00 AM · Emergency department</p><p class="s-main">You walk up to the front desk at the ER.<br>They hand you this tablet.</p><span class="s-tap">Tap to continue</span></div>''')
 rep('.stage-area{flex:1;','''.intro{position:fixed;inset:0;z-index:50;background:radial-gradient(120% 90% at 70% 45%,#0f3550 0%,#081520 62%);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:center;transition:opacity .6s ease}
 .intro.out{opacity:0;pointer-events:none}
 .intro iframe{grid-column:2;grid-row:1;width:100%;height:100vh;border:0;background:transparent;color-scheme:dark}
@@ -35,13 +36,24 @@ rep('.stage-area{flex:1;','''.intro{position:fixed;inset:0;z-index:50;background
 .intro small{color:#8fa6b6;font-size:14px}
 @media (max-width:820px){.intro{grid-template-columns:1fr;grid-template-rows:55vh auto;align-items:start}.intro iframe{grid-column:1;grid-row:1;height:55vh}.intro-copy{grid-row:2;padding:0 16px 24px}}
 @media (prefers-reduced-motion:reduce){.intro{transition:none}}
+.story{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:radial-gradient(90% 80% at 50% 45%,#0a4a73 0%,#00314f 55%,#001f33 100%);opacity:0;transition:opacity .75s ease;cursor:pointer}
+.story.in{opacity:1}.story.out{opacity:0;transition-duration:.95s;pointer-events:none}
+.story p{margin:0}
+.s-eye{color:#7fd3f5;font:600 17px var(--font);opacity:0;animation:sfade .8s .6s forwards}
+.s-main{color:#fff;font:500 clamp(28px,3.6vw,48px)/1.25 var(--font);letter-spacing:-.01em;opacity:0;animation:sfade .9s 1.2s forwards}
+.s-tap{color:#8fa6b6;font-size:14px;opacity:0;animation:sfade .6s 3s forwards}
+@keyframes sfade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.story{transition:none}.s-eye,.s-main,.s-tap{animation:none;opacity:1}}
 .stage-area{flex:1;''')
 rep("applyQaSize();\nsetAspect(true);","""applyQaSize();\nsetAspect(true);
 /* 3D intro: the model flies into the patient screen, then the prototype takes over on the patient side */
 (function(){ const it=$('#intro'); if(!it) return;
-  if(/[?&]skipintro\\b/.test(location.search)){ it.remove(); return; }
+  if(/[?&]skipintro\\b/.test(location.search)){ it.remove(); $('#story').remove(); return; }
   const lg=document.querySelector('.bar .logo'); if(lg) $('#introLogo').appendChild(lg.cloneNode(true));
-  let gone=false; const leave=()=>{ if(gone) return; gone=true; if(S.view!=='patient') act('view-patient'); it.classList.add('out'); setTimeout(()=>it.remove(),700); };
+  let gone=false; const leave=()=>{ if(gone) return; gone=true; if(S.view!=='patient') act('view-patient');
+    const sc=$('#story'); sc.hidden=false; requestAnimationFrame(()=>requestAnimationFrame(()=>sc.classList.add('in'))); setTimeout(()=>it.remove(),800);
+    let done=false; const end=()=>{ if(done) return; done=true; sc.classList.add('out'); setTimeout(()=>sc.remove(),950); };
+    sc.addEventListener('click',end); addEventListener('keydown',function k(e){ if(e.key==='Enter'||e.key===' '||e.key==='Escape'){ removeEventListener('keydown',k); end(); } }); setTimeout(end,6200); };
   addEventListener('message',e=>{ if(e.data&&e.data.type==='relay-entered') leave(); });
   $('#introGo').addEventListener('click',()=>{ try{ $('#introFrame').contentWindow.postMessage({type:'relay-enter'},'*'); }catch(e){} setTimeout(leave,2600); });
   $('#introGo').focus();
