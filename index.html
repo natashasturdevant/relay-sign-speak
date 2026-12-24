@@ -807,9 +807,24 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .vasl i{font-style:normal;color:var(--blue-800);background:var(--blue-50);border-radius:6px;padding:0 6px}
 .vasl.wait{font-style:italic}
 
+.gnote{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9000;max-width:min(560px,calc(100% - 32px));padding:12px 18px;border-radius:14px;background:#fff8e6;border:1px solid #f0d9a0;color:#5c4400;font:500 15px/1.4 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
+.gnote[hidden]{display:none}
+html.embed,body.embed{background:transparent!important}
+body.embed .bar,body.embed #fb,body.embed #intro,body.embed #story{display:none!important}
+body.embed .stage-area{padding:0}
+body.embed .device{position:relative;padding:20px;border-radius:44px;background:linear-gradient(155deg,#c2c3be 0%,#a3a49f 40%,#8e8f8a 100%);box-shadow:0 22px 50px rgba(2,29,46,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18)}
+body.embed .stage-box{border:10px solid #0c0c0d;border-radius:24px}
+body.embed .bump{position:absolute;width:112px;height:112px;border:0 solid #1e1f21;pointer-events:none;background:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+body.embed .bump.tl{left:-7px;top:-7px;border-top-width:22px;border-left-width:22px;border-top-left-radius:52px}
+body.embed .bump.tr{right:-7px;top:-7px;border-top-width:22px;border-right-width:22px;border-top-right-radius:52px}
+body.embed .bump.bl{left:-7px;bottom:-7px;border-bottom-width:22px;border-left-width:22px;border-bottom-left-radius:52px}
+body.embed .bump.br{right:-7px;bottom:-7px;border-bottom-width:22px;border-right-width:22px;border-bottom-right-radius:52px}
+body.embed #acol [data-a="go-home"]{visibility:hidden}
 @media (prefers-reduced-motion: reduce){ .bars.live i,.typing i,.mic.on,.msg-in,.ov,.sidep,.pmenu,.modal,.selfv .scan,.astage .sig i{animation:none !important} }
 </style>
 
+<script>window.RELAY_EMBED=/[?&]embed\b/.test(location.search); if(window.RELAY_EMBED) document.documentElement.classList.add('embed');</script>
+<div class="gnote" id="gnote" role="status" aria-live="polite" hidden></div>
 <div id="app">
   <header class="bar">
     <div class="brand"><svg class="logo" viewBox="19 9 124 46" role="img" aria-label="Relay" fill="#fff" xmlns="http://www.w3.org/2000/svg"><g>
@@ -1305,14 +1320,20 @@ function pvMic(){
 }
 async function pvSend(){
   const inp=$('#vInput'), text=inp.value.trim(); if(!text) return;
+  { const g=Guard.check(text); if(!g.ok){ guardNote(g.note); inp.value=''; PV.base=''; PV.final=''; PV.partial=''; return; } }
   clearTimeout(PV.sendTimer); inp.value=''; const spoke=PV.spoke; PV.base=''; PV.final=''; PV.partial=''; PV.spoke=false;
   resetAuto(); S.liveMode=true;
   const m=commit({from:'doctor',kind:spoke?'spoken':'typed',text,live:true,pending:true}); const gen=S.gen;
+  if(window.RELAY_EMBED) embedMirror(m);
   if(SS.on){ m.ss='pending'; ssGenerate(text).then(()=>{ m.ss='ready'; render(); }).catch(e=>{ m.ss='failed'; m.ssErr=ssProblem(e); render(); }); }
   render();
   const asl=await translateASL(text); if(gen!==S.gen) return;
   m.asl=asl; m.pending=false; sprNeed(asl); render(); pvAutoPlay();
 }
+function embedMirror(m){
+  const send=url=>{ try{ parent.postMessage({type:'relay-avatar',text:m.text,url:url?new URL(url,location.href).href:null},'*'); }catch(e){} };
+  m.signed=true;
+  if(SS.on||ssReady(m.text)) ssGenerate(m.text).then(send).catch(()=>send(null)); else send(null); }
 
 /* English -> ASL gloss. Claude picks signs by meaning from the clips the avatar has; anything else is fingerspelled. */
 function vocabText(){ return Object.keys(VOCAB).map(g=>g+': '+VOCAB[g]).join('\n'); }
@@ -1726,6 +1747,55 @@ function guideTick(){
   b.style.left=x+'px'; b.style.top=y+'px'; b.className='gd-bubble '+cls;
 }
 
+/* ==========================================================================
+   Guardrails for a public demo
+   - No curse words, slurs or sexual content, from either side.
+   - This is a demo, not care: it won't send attempts to take consent, give or ask for a diagnosis,
+     or give or ask for real medical advice (doses, which medicine to take, etc.).
+   Blocked messages are never sent to Sign-Speak and never reach Dr. Cain.
+   ========================================================================== */
+const Guard = (() => {
+  /* the blocked-word list is base64 so it doesn't show up when people read the code */
+  const WORDS = atob('ZnVja3xmdWNrc3xmdWNrZWR8ZnVja2VyfGZ1Y2tlcnN8ZnVja2luZ3xmdWNraW58bW90aGVyZnVja2VyfG1vdGhlcmZ1Y2tpbmd8c2hpdHxzaGl0c3xzaGl0dHl8YnVsbHNoaXR8Yml0Y2h8Yml0Y2hlc3xiaXRjaHl8YXNzfGFzc2VzfGFzc2hvbGV8YXNzaG9sZXN8ZHVtYmFzc3xqYWNrYXNzfGJhc3RhcmR8YmFzdGFyZHN8ZGFtbnxkYW1uZWR8Z29kZGFtbnxkYW1taXR8aGVsbHxjcmFwfGNyYXBweXxkaWNrfGRpY2tzfGRpY2toZWFkfGNvY2t8Y29ja3N8Y29ja3N1Y2tlcnxwdXNzeXxwdXNzaWVzfGN1bnR8Y3VudHN8dHdhdHxwcmlja3x3YW5rZXJ8Ym9sbG9ja3N8YnVnZ2VyfHBpc3N8cGlzc2VkfHdob3JlfHdob3Jlc3xzbHV0fHNsdXRzfHNrYW5rfGhvZXxob2VzfHBvcm58cG9ybm98bnVkZXxudWRlc3xuYWtlZHxzZXh5fGhvcm55fGJvb2JzfHRpdHN8dGl0dGllc3xuaWdnZXJ8bmlnZ2Vyc3xuaWdnYXxuaWdnYXN8ZmFnZ290fGZhZ2dvdHN8ZmFnfGZhZ3N8cmV0YXJkfHJldGFyZGVkfHJldGFyZHN8c3BpY3xzcGljc3xjaGlua3xjaGlua3N8a2lrZXxraWtlc3x0cmFubnl8dHJhbm5pZXN8ZHlrZXxkeWtlc3x3ZXRiYWNrfGdvb2t8Z29va3N8Y29vbnxjb29uc3xjcmlwcGxlfGRlYWZpZXxkZWFmIGFuZCBkdW1ifGRlYWYtbXV0ZXxkZWFmIG11dGU=').split('|');
+  const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const BAD = new RegExp('(^|[^a-z])(' + WORDS.map(esc).sort((a, b) => b.length - a.length).join('|') + ')(?=$|[^a-z])', 'i');
+  /* undo simple tricks: f*ck, sh1t, $hit, f.u.c.k, fuuuck */
+  const unmask = t => t.toLowerCase()
+    .replace(/[0@4]/g, m => ({ '0': 'o', '@': 'a', '4': 'a' })[m]).replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[5$]/g, 's').replace(/7/g, 't')
+    .replace(/\b([a-z])(?:[.\-_ ]([a-z]))(?:[.\-_ ]([a-z]))+\b/g, m => m.replace(/[.\-_ ]/g, ''))
+    .replace(/([a-z])\1{2,}/g, '$1$1');
+  const MASKED = /\bf[\W_]*[*#]+[\W_]*c?k|\bs[*#]+[i1]?t\b|\bb[*#]+tch|\bc[*#]+nt\b/i;
+
+  const CRISIS = /\b(kill|hurt|harm)\s+(my ?self|me)\b|\bsuicid|\bend my life\b|\bend it all\b|\bwant to die\b|\bdon'?t want to (live|be alive)\b/i;
+  const VIOLENT = /\b(kill|shoot|stab|hurt|beat up)\s+(you|him|her|them|everyone|the doctor|the nurse)\b|\bbomb\b|\bgun\b/i;
+  const CONSENT = /\bconsent\b|\bsign (here|this|the form|these|the paper)|\bdo you agree\b|\bi agree to\b|\bagree to (the |this |a |an )?(surgery|procedure|operation|treatment|transfusion|test)\b|\bauthori[sz]|\bpermission to (operate|treat|do|perform|give)\b|\bwaiver\b|\bwill you allow\b/i;
+  const DIAGNOSIS = /\bdiagnos|\byou (have|are having|had|might have|probably have) (a |an )?(heart attack|stroke|cancer|tumou?r|diabetes|infection|blood clot|clot|pneumonia|covid|hiv|disease|condition)\b|\bit'?s (definitely|probably) (a |an )?(heart attack|stroke|cancer)\b|\b(do i have|am i having|is it|is this|could it be|could this be) (a |an )?(heart attack|stroke|cancer|tumou?r|diabetes|infection|blood clot|clot|pneumonia|covid|hiv|disease|condition|something serious)\b|\bwhat('?s| is) wrong with me\b|\bwhat do i have\b/i;
+  const ADVICE = /\b\d+(\.\d+)?\s*(mg|milligrams?|mcg|ml|milliliters?|cc|units?|grams?|tablets?|pills?)\b|\b(dose|dosage|prescri)|\bshould i (take|stop|start|skip|double|quit|use)\b|\bhow (much|many) .{0,20}(should|can) i take\b|\bis it safe (for me )?to (take|mix|stop)\b|\bcan i (take|mix|stop taking)\b|\bwhat (medicine|medication|drug|pill)s? should\b|\bmedical advice\b|\btake (two|three|four|\d+) (of|pills|tablets)\b/i;
+
+  const NOTES = {
+    language: 'Relay didn’t send that. Please keep the conversation respectful.',
+    violence: 'Relay didn’t send that. Please keep the conversation safe and respectful.',
+    crisis: 'Relay didn’t send that. If you’re thinking about hurting yourself, you can call, text, or videophone 988 to reach the Suicide & Crisis Lifeline, any time.',
+    consent: 'This is a demo, so it can’t be used to ask for or give consent. Real consent needs a certified ASL interpreter.',
+    diagnosis: 'This is a demo, so it can’t give or ask for a diagnosis. Please talk with a real care team and a certified interpreter.',
+    advice: 'This is a demo, so it can’t give or ask for real medical advice, like which medicine to take or how much. Please ask a real care team.'
+  };
+
+  function check(text) {
+    const t = String(text || '');
+    if (!t.trim()) return { ok: true };
+    if (BAD.test(t) || BAD.test(unmask(t)) || MASKED.test(t)) return { ok: false, kind: 'language', note: NOTES.language };
+    if (CRISIS.test(t)) return { ok: false, kind: 'crisis', note: NOTES.crisis };
+    if (VIOLENT.test(t)) return { ok: false, kind: 'violence', note: NOTES.violence };
+    if (CONSENT.test(t)) return { ok: false, kind: 'consent', note: NOTES.consent };
+    if (DIAGNOSIS.test(t)) return { ok: false, kind: 'diagnosis', note: NOTES.diagnosis };
+    if (ADVICE.test(t)) return { ok: false, kind: 'advice', note: NOTES.advice };
+    return { ok: true };
+  }
+  return { check };
+})();
+
+function guardNote(t){ const n=$('#gnote'); n.textContent=t; n.hidden=false; clearTimeout(guardNote.t); guardNote.t=setTimeout(()=>{ n.hidden=true; },7000); }
 let S;
 function fresh(prev){
   const prefs={}; for(const k in PREF) prefs[k]={...PREF[k],sel:[...PREF[k].sel]};
@@ -2038,6 +2108,7 @@ let autoTimer=null;
 function resetAuto(){ clearTimeout(autoTimer); autoTimer=null; }
 function patientCanHear(){ return S.view==='patient'&&['home','live'].includes(S.p)&&S.setupDone&&!S.overlay; }
 function tick(){
+  if(window.RELAY_EMBED&&(S.view==='provider'||S.step>=3)) return;
   if(S.busy||autoTimer||S.replyPending||S.wt||S.liveMode) return; const st=SCRIPT[S.step]; if(!st) return; const gen=S.gen;
   if(S.view==='patient'&&st.who==='doctor'&&patientCanHear()){
     autoTimer=setTimeout(()=>{ autoTimer=null; if(gen!==S.gen||S.busy||SCRIPT[S.step]!==st) return; if(patientCanHear()) runDoctor(st); else tick(); }, S.step===0?2200:1400);
@@ -2124,6 +2195,7 @@ function readSigns(item,free){
 function signMs(g){ const s=S.slow?1.6:1; if(g.indexOf('fs-')===0) return (320+g.length*150)*s; return (g.length>9?820:680)*s; }
 function sendDraft(){
   const d=$('#draft'); const text=d.value.trim(); if(!text||S.signing) return;
+  { const g=Guard.check(text); if(!g.ok){ guardNote(g.note); return; } }
   if(S.fixId){ const m=S.messages.find(x=>x.id===S.fixId); if(m){ m.text=text; S.fixId=null; d.value=''; autosize(); S.draftReady=false; render(); say(text,'patient',m.id); return; } }
   const kind=S.draftKind==='signed'?'signed':'typed';
   const m=commit({from:'patient',kind,text});
@@ -2298,7 +2370,7 @@ $('#vIdCard').innerHTML=idCardHTML(.8465);
 
 let STAGE_H=1200;
 function setAspect(ipad){ STAGE_H=ipad?1334:1200; $('#stage').classList.toggle('ipad',ipad); fit(); }
-function fit(){ const area=$('#stageArea'),box=$('#stageBox'); const aw=area.clientWidth-24, ah=area.clientHeight-24; const sc=Math.max(.1,Math.min(aw/1920,ah/STAGE_H));
+function fit(){ const area=$('#stageArea'),box=$('#stageBox'); const pad=window.RELAY_EMBED?78:24; const aw=area.clientWidth-pad, ah=area.clientHeight-pad; const sc=Math.max(.1,Math.min(aw/1920,ah/STAGE_H));
   box.style.width=(1920*sc)+'px'; box.style.height=(STAGE_H*sc)+'px'; $('#stage').style.transform='scale('+sc+')'; }
 window.addEventListener('resize',fit);
 renderChips(); fit(); show(); applyQaSize();
@@ -2317,6 +2389,17 @@ renderChips(); fit(); show(); applyQaSize();
   document.addEventListener('keydown',e2=>{ if(e2.key==='Escape'&&!card.hidden){ set(false); btn.focus(); } });
 })();
 setAspect(true); setInterval(guideTick,300);
+if(window.RELAY_EMBED){
+  document.body.classList.add('embed'); G.on=false; G.done=true;
+  ['#intro','#story','#fb'].forEach(q=>{ const e=$(q); if(e) e.remove(); });
+  const dev=$('.device'); ['tl','tr','bl','br'].forEach(k=>{ const b=document.createElement('i'); b.className='bump '+k; b.setAttribute('aria-hidden','true'); dev.appendChild(b); });
+  S.setupDone=true; S.started=true; S.v='live'; S.view='patient'; goP('live'); fit();
+  addEventListener('message',e=>{ const d=e.data; if(!d||d.type!=='relay-view') return;
+    if(d.view==='provider'){ S.v='live'; if(S.view!=='provider') setView('provider'); else show(); }
+    else { S.liveMode=false; if(S.view!=='patient') setView('patient'); if(S.p!=='live') goP('live'); } });
+  let credSent=false; setInterval(()=>{ if(!credSent&&SS.credits===false){ credSent=true; try{ parent.postMessage({type:'relay-credits'},'*'); }catch(e){} } },1000);
+  try{ parent.postMessage({type:'relay-embed-ready'},'*'); }catch(e){}
+}
 /* 3D intro: the model flies into the patient screen, then the prototype takes over on the patient side */
 (function(){ const it=$('#intro'); if(!it) return;
   if(/[?&]skipintro\b/.test(location.search)){ it.remove(); $('#story').remove(); return; }
