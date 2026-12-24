@@ -78,27 +78,44 @@ function guideStep(){
     case 'live': {
       const busy=S.busy||S.replyPending||(S.av&&S.av.playing);
       if(!G.quick){
-        if(S.step<3||busy) return {t:'#astage',m:'Dr. Cain is talking. His words play here in <b>ASL</b>, with captions.',side:'right'};
+        if(S.step<3||busy) return {t:'#astage',m:'Dr. Cain is talking. His words play here in <b>ASL</b>, with captions.',side:'right',prog:'intro'};
         return {t:'#qaList .qab[data-q="'+Math.max(0,helpIdx)+'"]',m:'Didn’t follow all that? Tap <b>“I don’t understand.”</b> Relay says it out loud for you.'}; }
       if(!G.sent){
-        if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right'};
+        if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right',prog:'reply'};
         const d=$('#draft');
         if(S.draftReady&&d.value.trim()) return {t:'#sendBtn',m:'Check the English. Fix it if you need to, then tap <b>send</b>. Relay reads it aloud.'};
         if(!S.signOn) return {t:'#signBtn',m:'Tap the hand to turn on <b>signing</b>.'};
         const go=$('#ssGo');
         if(go&&!go.hidden) return {t:'#ssGo',m:(SS.state==='signing'||SS.state==='rec')?'Sign now. Tap <b>Done signing</b> when you finish.':'Now ask your question in ASL. Tap <b>Start signing</b> and sign it (try “WHY DRAW BLOOD?”). You can also type it.',side:'right'};
         return {t:'#selfView',m:'Sign your question to the camera, or type it in the box.',side:'right'}; }
-      if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right'};
+      if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right',prog:'reply'};
       return {t:null,m:'That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. To be the doctor, tap <b>Provider</b> at the top.',end:true}; }
   }
   return null;
 }
+/* how far the avatar is through what Dr. Cain is saying (0..1), or null when nothing is playing yet */
+function avProgress(){ const A=S.av; if(!A||!A.playing) return null;
+  if(A.ss){ const v=$('#astage video.on'); return v&&v.duration?Math.min(1,v.currentTime/v.duration):0; }
+  const all=A.asl.flatMap((x,si)=>x.g.map((g,gi)=>si+':'+gi)); if(!all.length) return 0;
+  const k=all.indexOf(A.si+':'+A.gi); return Math.max(0,k)/all.length; }
+function guideProg(st,fresh){ const pb=$('#gdProg'); if(!st||!st.prog){ pb.hidden=true; return; } pb.hidden=false;
+  if(fresh) G.pmax=0;
+  const A=S.av, playing=!!(A&&A.playing); let p=avProgress();
+  if(st.prog==='intro'){
+    let idx=Math.min(S.step,3);
+    if(playing&&A.id!=='live'){ const j=S.messages.filter(x=>x.from==='doctor').findIndex(x=>x.id===A.id); if(j>=0) idx=j; }
+    p=Math.min(1,(Math.min(idx,3)+(playing?(p||0):0))/3); }
+  else if(p==null) p=G.pmax>0?1:((S.busy||S.replyPending)?null:1);
+  if(p!=null){ p=Math.max(G.pmax||0,p); G.pmax=p; }
+  pb.classList.toggle('ind',p==null); pb.firstElementChild.style.width=p==null?'':(Math.round(p*1000)/10)+'%'; }
 function guideTick(){
   const st=guideStep(), b=$('#gdBubble'), r=$('#gdRing');
   if(!st){ b.hidden=true; r.hidden=true; return; }
   const key=S.p+'|'+st.m; const el=st.t?$(st.t):null;
   if(st.t&&(!el||!el.offsetParent)){ b.hidden=true; r.hidden=true; return; }
-  if(key!==G.key){ G.key=key; $('#gdText').innerHTML=st.m; $('#gdDone').hidden=!st.end; $('#gdSkip').hidden=!!st.end; }
+  const fresh=key!==G.key;
+  if(fresh){ G.key=key; $('#gdText').innerHTML=st.m; $('#gdDone').hidden=!st.end; $('#gdSkip').hidden=!!st.end; }
+  guideProg(st,fresh);
   b.hidden=false;
   if(!el){ r.hidden=true; b.style.left=(960-b.offsetWidth/2)+'px'; b.style.top=($('#stage').offsetHeight-b.offsetHeight-60)+'px'; b.className='gd-bubble mid'; return; }
   const rc=stageRect(el), pad=10; r.hidden=false;

@@ -5,7 +5,7 @@ def rep(old,new,cnt=1):
     global s
     assert s.count(old)==cnt,(old[:90],s.count(old)); s=s.replace(old,new)
 rep('  <div id="wt" class="wt" hidden role="dialog" aria-label="Walkthrough">','''  <div class="gd-ring" id="gdRing" hidden></div>
-  <div class="gd-bubble" id="gdBubble" hidden role="status" aria-live="polite"><p id="gdText"></p><div class="gd-act"><button class="gd-skip" id="gdSkip" data-a="gd-skip">Skip guide</button><button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button></div></div>
+  <div class="gd-bubble" id="gdBubble" hidden role="status" aria-live="polite"><p id="gdText"></p><div class="gd-prog" id="gdProg" hidden aria-hidden="true"><i></i></div><div class="gd-act"><button class="gd-skip" id="gdSkip" data-a="gd-skip">Skip guide</button><button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button></div></div>
   <div id="wt" class="wt" hidden role="dialog" aria-label="Walkthrough">''')
 rep(".phead h1 b{font-weight:700;color:var(--blue-800);margin-left:.25em}",""".phead h1 b{font-weight:700;color:var(--blue-800);margin-left:.25em}
 .gd-ring{position:absolute;z-index:60;border-radius:22px;border:4px solid #0f99d0;box-shadow:0 0 0 6px rgba(15,153,208,.25);pointer-events:none;animation:gdpulse 1.6s ease-in-out infinite}
@@ -18,7 +18,11 @@ rep(".phead h1 b{font-weight:700;color:var(--blue-800);margin-left:.25em}",""".p
 .gd-act{display:flex;justify-content:flex-end;gap:12px;margin-top:12px}.gd-bubble.mid .gd-act{justify-content:center}
 .gd-skip{background:none;border:0;color:#9fc3d8;font:500 17px var(--font);cursor:pointer;padding:6px 4px}
 .gd-done{height:50px;padding:0 28px;font-size:19px}
-@media (prefers-reduced-motion: reduce){.gd-ring{animation:none}}""")
+.gd-prog{height:8px;border-radius:4px;background:rgba(255,255,255,.2);margin-top:16px;overflow:hidden}
+.gd-prog i{display:block;height:100%;width:0;border-radius:4px;background:#7fd3f5;transition:width .3s linear}
+.gd-prog.ind i{width:30%;transition:none;animation:gdind 1.3s ease-in-out infinite}
+@keyframes gdind{from{transform:translateX(-100%)}to{transform:translateX(340%)}}
+@media (prefers-reduced-motion: reduce){.gd-ring,.gd-prog.ind i{animation:none}}""")
 rep("\nlet S;\n","\n"+open('src/demo.js').read()+"\nlet S;\n")
 rep("runDoctor(REPLIES.custom,true); },500); }\n    else if","runDoctor(convReply(text),true); },500); }\n    else if")
 rep("runDoctor(REPLIES.custom,true); },500); }\n  });","runDoctor(convReply(text),true); },500); }\n  });")
