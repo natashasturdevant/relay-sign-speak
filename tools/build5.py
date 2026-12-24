@@ -55,6 +55,10 @@ rep("const demo=S.live&&S.live.who==='doctor'&&S.view==='provider'","const demo=
 # fit leaves room for the casing in embed mode
 rep("const aw=area.clientWidth-24, ah=area.clientHeight-24;","const pad=window.RELAY_EMBED?(()=>{ const d=getComputedStyle($('.device')), b=getComputedStyle(box); return 2*(parseFloat(d.paddingLeft)+parseFloat(b.borderLeftWidth))+28; })():24; const aw=area.clientWidth-pad, ah=area.clientHeight-pad;")
 
+# ---- walkthrough: only Live Conversation, the Quick Actions panel, VRI and the interpreter tracker ----
+rep("const WT={i:0,on:false,tok:0,timer:null,front:0};","""WT_STEPS.splice(0,WT_STEPS.length,...['.hconv','#qa','.vcard','.ireq'].map(t=>WT_STEPS.find(x=>x.t===t&&!x.sub)).filter(Boolean));
+const WT={i:0,on:false,tok:0,timer:null,front:0};""")
+
 # ---- embed start-up ----
 rep("setAspect(true); setInterval(guideTick,300);","""setAspect(true); setInterval(guideTick,300);
 if(window.RELAY_EMBED){

@@ -2507,6 +2507,7 @@ const WT_STEPS=[
    {s:"Need help?",g:[['HELP','help'],['NEED','Need']]},
    {s:"Tap here any time to see this guide again.",g:[['PRESS','Tap'],['HERE','here'],['SHOW','see'],['AGAIN','again']]}]}
 ];
+WT_STEPS.splice(0,WT_STEPS.length,...['.hconv','#qa','.vcard','.ireq'].map(t=>WT_STEPS.find(x=>x.t===t&&!x.sub)).filter(Boolean));
 const WT={i:0,on:false,tok:0,timer:null,front:0};
 function stageRect(el){ const st=$('#stage').getBoundingClientRect(), sc=st.width/1920, r=el.getBoundingClientRect(); return {x:(r.left-st.left)/sc,y:(r.top-st.top)/sc,w:r.width/sc,h:r.height/sc}; }
 function wtStart(){
