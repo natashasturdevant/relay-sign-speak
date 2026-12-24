@@ -13,13 +13,13 @@ rep('''@media (prefers-reduced-motion: reduce){ .bars.live i''','''.gnote{positi
 html.embed,body.embed{background:transparent!important}
 body.embed .bar,body.embed #fb,body.embed #intro,body.embed #story{display:none!important}
 body.embed .stage-area{padding:0}
-body.embed .device{position:relative;padding:20px;border-radius:44px;background:linear-gradient(155deg,#c2c3be 0%,#a3a49f 40%,#8e8f8a 100%);box-shadow:0 22px 50px rgba(2,29,46,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18)}
-body.embed .stage-box{border:10px solid #0c0c0d;border-radius:24px}
-body.embed .bump{position:absolute;width:112px;height:112px;border:0 solid #1e1f21;pointer-events:none;background:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
-body.embed .bump.tl{left:-7px;top:-7px;border-top-width:22px;border-left-width:22px;border-top-left-radius:52px}
-body.embed .bump.tr{right:-7px;top:-7px;border-top-width:22px;border-right-width:22px;border-top-right-radius:52px}
-body.embed .bump.bl{left:-7px;bottom:-7px;border-bottom-width:22px;border-left-width:22px;border-bottom-left-radius:52px}
-body.embed .bump.br{right:-7px;bottom:-7px;border-bottom-width:22px;border-right-width:22px;border-bottom-right-radius:52px}
+body.embed .device{position:relative;padding:clamp(10px,2vw,20px);border-radius:clamp(24px,4.4vw,44px);background:linear-gradient(155deg,#c2c3be 0%,#a3a49f 40%,#8e8f8a 100%);box-shadow:0 22px 50px rgba(2,29,46,.28),inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 0 rgba(0,0,0,.18)}
+body.embed .stage-box{border:clamp(5px,1vw,10px) solid #0c0c0d;border-radius:clamp(14px,2.4vw,24px)}
+body.embed .bump{position:absolute;width:clamp(52px,11vw,112px);height:clamp(52px,11vw,112px);--bw:clamp(11px,2.2vw,22px);--br:clamp(26px,5.2vw,52px);--bo:clamp(-7px,-.7vw,-3px);border:0 solid #1e1f21;pointer-events:none;background:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.3))}
+body.embed .bump.tl{left:var(--bo);top:var(--bo);border-top-width:var(--bw);border-left-width:var(--bw);border-top-left-radius:var(--br)}
+body.embed .bump.tr{right:var(--bo);top:var(--bo);border-top-width:var(--bw);border-right-width:var(--bw);border-top-right-radius:var(--br)}
+body.embed .bump.bl{left:var(--bo);bottom:var(--bo);border-bottom-width:var(--bw);border-left-width:var(--bw);border-bottom-left-radius:var(--br)}
+body.embed .bump.br{right:var(--bo);bottom:var(--bo);border-bottom-width:var(--bw);border-right-width:var(--bw);border-bottom-right-radius:var(--br)}
 body.embed #acol [data-a="go-home"]{visibility:hidden}
 @media (prefers-reduced-motion: reduce){ .bars.live i''')
 rep('<div id="app">','<script>window.RELAY_EMBED=/[?&]embed\\b/.test(location.search); if(window.RELAY_EMBED) document.documentElement.classList.add(\'embed\');</script>\n<div class="gnote" id="gnote" role="status" aria-live="polite" hidden></div>\n<div id="app">')
@@ -51,8 +51,9 @@ rep("""  const m=commit({from:'doctor',kind:spoke?'spoken':'typed',text,live:tru
 """  const m=commit({from:'doctor',kind:spoke?'spoken':'typed',text,live:true,pending:true}); const gen=S.gen;
   if(window.RELAY_EMBED) embedMirror(m);""")
 
+rep("const demo=S.live&&S.live.who==='doctor'&&S.view==='provider'","const demo=S.live&&S.live.who==='doctor'&&S.view==='provider'&&!window.RELAY_EMBED")
 # fit leaves room for the casing in embed mode
-rep("const aw=area.clientWidth-24, ah=area.clientHeight-24;","const pad=window.RELAY_EMBED?78:24; const aw=area.clientWidth-pad, ah=area.clientHeight-pad;")
+rep("const aw=area.clientWidth-24, ah=area.clientHeight-24;","const pad=window.RELAY_EMBED?(()=>{ const d=getComputedStyle($('.device')), b=getComputedStyle(box); return 2*(parseFloat(d.paddingLeft)+parseFloat(b.borderLeftWidth))+28; })():24; const aw=area.clientWidth-pad, ah=area.clientHeight-pad;")
 
 # ---- embed start-up ----
 rep("setAspect(true); setInterval(guideTick,300);","""setAspect(true); setInterval(guideTick,300);
