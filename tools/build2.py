@@ -11,6 +11,14 @@ rep("function setAspect(ipad){ STAGE_H=ipad?1334:1200; $('#stage').classList.tog
     "function setAspect(ipad){ STAGE_H=ipad?1334:1200; $('#stage').classList.toggle('ipad',ipad); fit(); }")
 rep("{ let ip=/[?&#]ipad\\b/.test(location.search+location.hash); try{ if(!ip&&localStorage.getItem('relay-aspect')==='ipad') ip=true; }catch(e){} if(ip) setAspect(true); }","setAspect(true);")
 
+# ---- Samantha's setup answers come pre-filled ----
+rep("opts:['Deaf','Hard of Hearing','Late-deafened','Hearing loss'],sel:[]","opts:['Deaf','Hard of Hearing','Late-deafened','Hearing loss'],sel:['Deaf']")
+rep("'Hearing aid / cochlear implant'],sel:[]","'Hearing aid / cochlear implant'],sel:['I cannot hear at all']")
+rep("'Family member / partner','Lip Reading'],sel:[]","'Family member / partner','Lip Reading'],sel:['ASL','In-person interpreter','Written English']")
+rep("'Stand where I can see you'],sel:[]","'Stand where I can see you'],sel:['Wave','Tap my shoulder']")
+rep('<input id="critInp" placeholder="ex. Severe allergies or pacemakers">','<input id="critInp" placeholder="ex. Severe allergies or pacemakers" value="Penicillin allergy">')
+rep('<input id="elseInp" placeholder="“Look at me when you speak”">','<input id="elseInp" placeholder="“Look at me when you speak”" value="Look at me when you speak. Please don’t use my family to interpret.">')
+
 # ---- 3D intro ----
 rep('<div id="tcur" aria-hidden="true"></div>','''<div id="tcur" aria-hidden="true"></div>
   <div class="intro" id="intro">
@@ -20,7 +28,8 @@ rep('<div id="tcur" aria-hidden="true"></div>','''<div id="tcur" aria-hidden="tr
       <h1>A two-sided tablet for the ER</h1>
       <p>Samantha, who is Deaf, uses one side. Her care team uses the other. Relay turns her signing into English and the doctor’s words into ASL, powered by Sign-Speak.</p>
       <button class="intro-go" id="introGo">Start as Samantha<span class="ms">arrow_forward</span></button>
-      <small>Use Chrome and allow the camera and microphone</small>
+      <div class="intro-cap"><small>Use Chrome and allow the camera and microphone</small>
+      <small class="intro-consent">By tapping Start, you agree that your signing and voice are sent to <span style="white-space:nowrap">Sign-Speak</span> to be translated, and may be kept under their <a href="https://sign-speak.com/legal/customer" target="_blank" rel="noopener">Terms</a> and <a href="https://sign-speak.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Rather not? You can type instead.</small></div>
     </div>
   </div>
   <div class="story" id="story" hidden role="status" aria-live="polite"><p class="s-eye">2:00 AM · Emergency department</p><p class="s-main">You walk up to the front desk at the ER.<br>They hand you this tablet.</p><span class="s-tap">Tap to continue</span></div>''')
@@ -34,6 +43,9 @@ rep('.stage-area{flex:1;','''.intro{position:fixed;inset:0;z-index:50;background
 .intro-go{align-self:flex-start;margin-top:clamp(4px,1vh,12px);display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border:0;border-radius:28px;background:#0f99d0;color:#fff;font:600 19px var(--font);cursor:pointer}
 .intro-go:hover{background:#1aa9e2}.intro-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .intro small{color:#8fa6b6;font-size:14px}
+.intro-cap{display:flex;flex-direction:column;gap:8px}
+.intro .intro-consent{font-size:12.5px;line-height:1.5;color:#7f97a8;max-width:52ch}
+.intro-consent a{color:#a9c6d8;text-decoration:underline}.intro-consent a:hover{color:#fff}
 @media (max-width:820px){.intro{grid-template-columns:1fr;grid-template-rows:55vh auto;align-items:start}.intro iframe{grid-column:1;grid-row:1;height:55vh}.intro-copy{grid-row:2;padding:0 16px 24px}}
 @media (prefers-reduced-motion:reduce){.intro{transition:none}}
 .story{position:fixed;inset:0;z-index:55;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:24px;text-align:center;background:radial-gradient(90% 80% at 50% 45%,#0a4a73 0%,#00314f 55%,#001f33 100%);opacity:0;transition:opacity .75s ease;cursor:pointer}

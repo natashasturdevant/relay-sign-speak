@@ -71,8 +71,8 @@ function guideStep(){
   switch(S.p){
     case 'splash': return {t:'[data-a="p-yes"]',m:'You are Samantha, a Deaf patient in the ER. Tap <b>Yes</b> to begin.',side:'right'};
     case 'fix': return null;
-    case 'setup1': return {t:'[data-a="s1-next"]',m:'Tell Relay about yourself. Pick anything that fits, then tap <b>Next</b>. This is just a prototype, so <b>nothing you enter is saved</b>.'};
-    case 'setup2': return {t:'[data-a="s2-next"]',m:'Choose how you like to communicate, then tap <b>Submit</b>.'};
+    case 'setup1': return {t:'[data-a="s1-next"]',m:'Samantha’s answers are already filled in. Change anything you like, then tap <b>Next</b>. This is just a prototype, so <b>nothing you enter is saved</b>.'};
+    case 'setup2': return {t:'[data-a="s2-next"]',m:'This is how Samantha likes to communicate. Change anything you like, then tap <b>Submit</b>.'};
     case 'onboard': return {t:'[data-a="onb-start"]',m:'A Sign-Speak avatar explains this page in ASL. Tap <b>Got it</b> when you are ready.'};
     case 'home': return {t:'#p-main .hh [data-a="open-live"]',m:'Dr. Cain is here. Tap <span class="ms">open_in_full</span> to open the <b>Live Conversation</b>.'};
     case 'live': {
