@@ -6,10 +6,14 @@
      and signing a question.
    ========================================================================== */
 const CONV=[
+ {k:/\b(chest|heart)\b.*\b(help|helps|why|how)\b|\b(help|helps|how|why)\b.*\b(chest pain|my chest|my heart)\b/i,
+  a:"Good question. Chest pain can come from the heart. When the heart is under strain, it releases a protein called troponin into your blood. This test shows us if your heart is okay."},
  {k:/\b(why|what for|reason)\b.*\b(blood|needle|draw|test|shot)\b|\b(blood|needle|draw|shot)\b.*\b(why|what for)\b|\btake .*blood\b|\bgrab .*blood\b/i,
   a:"We take a little blood to look for troponin. It shows us if your heart muscle is hurt. It only takes a minute."},
  {k:/\btroponin\b|\bwhat (is|are) (the|that|this) test\b|\bwhich test\b/i,
   a:"Troponin is a protein. When the heart is under strain, it shows up in the blood. This test tells us if your heart is okay."},
+ {k:/\b(blood )?test\b.*\b(do|does|show|shows|tell|check|find|look)\b|\bwhat\b.*\btest\b.*\b(for|do)\b/i,
+  a:"We take a little blood to look for troponin. It shows us if your heart muscle is hurt. It only takes a minute."},
  {k:/\b(heart attack|serious|die|dying|dangerous|scared|afraid|worried|nervous|fear)\b/i,
   a:"I know this is scary. Your ECG looks normal, and that is good news. We are checking everything to keep you safe."},
  {k:/\b(pain|hurt|hurts|hurting|ache|aching|sore)\b/i,
@@ -86,8 +90,8 @@ function guideStep(){
         if(S.draftReady&&d.value.trim()) return {t:'#sendBtn',m:'Check the English. Fix it if you need to, then tap <b>send</b>. Relay reads it aloud.'};
         if(!S.signOn) return {t:'#signBtn',m:'Tap the hand to turn on <b>signing</b>.'};
         const go=$('#ssGo');
-        if(go&&!go.hidden) return {t:'#ssGo',m:(SS.state==='signing'||SS.state==='rec')?'Sign now. Tap <b>Done signing</b> when you finish.':'Now ask your question in ASL. Tap <b>Start signing</b> and sign it (try “WHY DRAW BLOOD?”). You can also type it.',side:'right'};
-        return {t:'#selfView',m:'Sign your question to the camera, or type it in the box.',side:'right'}; }
+        if(go&&!go.hidden) return {t:'#ssGo',m:(SS.state==='signing'||SS.state==='rec')?'Sign now. Tap <b>Done signing</b> when you finish.':'Now ask Dr. Cain a question. Tap <b>Start signing</b> and sign it, or type it. Try “What is troponin?”, “What will the blood test show?” or “How does this help my chest pain?”',side:'right'};
+        return {t:'#selfView',m:'Sign or type a question, like “What is troponin?”, “What will the blood test show?” or “How does this help my chest pain?”',side:'right'}; }
       if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right',prog:'reply'};
       return {t:null,m:'That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. To be the doctor, tap <b>Provider</b> at the top.',end:true}; }
   }
