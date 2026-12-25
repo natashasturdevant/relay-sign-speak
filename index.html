@@ -828,6 +828,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 
 .gnote{position:fixed;left:50%;top:18px;transform:translateX(-50%);z-index:9000;max-width:min(560px,calc(100% - 32px));padding:12px 18px;border-radius:14px;background:#fff8e6;border:1px solid #f0d9a0;color:#5c4400;font:500 15px/1.4 var(--font);box-shadow:0 10px 30px rgba(0,0,0,.18);text-align:center}
 .gnote[hidden]{display:none}
+.pvack{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:24px;background:rgba(0,20,33,.6)}
+.pvack[hidden]{display:none}
+.pvack-card{width:min(560px,100%);box-sizing:border-box;padding:32px 34px 30px;border-radius:24px;background:#fff;color:#00314f;font-family:var(--font);box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}
+.pvack-ic{width:52px;height:52px;border-radius:26px;background:#eff2f4;color:#065381;display:grid;place-items:center;font-size:30px}
+.pvack-card h2{margin:4px 0 0;font:700 28px/1.2 var(--font)}
+.pvack-card p{margin:0 0 10px;font:400 18px/1.5 var(--font);color:#065381}
+.pvack-card p b{color:#00314f}
+.pvack-btn{align-self:flex-end;margin-top:6px;height:52px;padding:0 30px;border:0;border-radius:16px;background:linear-gradient(90deg,#00314f,#065381);color:#fff;font:700 18px var(--font);cursor:pointer}
+.pvack-btn:focus-visible{outline:3px solid #0f99d0;outline-offset:3px}
 html.embed,body.embed{background:transparent!important}
 body.embed .bar,body.embed #fb,body.embed #intro,body.embed #story{display:none!important}
 body.embed .stage-area{padding:0}
@@ -844,6 +853,7 @@ body.embed #acol [data-a="go-home"]{visibility:hidden}
 
 <script>window.RELAY_EMBED=/[?&]embed\b/.test(location.search); if(window.RELAY_EMBED) document.documentElement.classList.add('embed');</script>
 <div class="gnote" id="gnote" role="status" aria-live="polite" hidden></div>
+<div class="pvack" id="pvAck" hidden><div class="pvack-card" role="alertdialog" aria-modal="true" aria-labelledby="pvAckT" aria-describedby="pvAckB"><span class="pvack-ic ms" aria-hidden="true">info</span><h2 id="pvAckT"></h2><div id="pvAckB"></div><button class="pvack-btn" id="pvAckBtn">I understand</button></div></div>
 <div id="app">
   <header class="bar">
     <div class="brand"><svg class="logo" viewBox="19 9 124 46" role="img" aria-label="Relay" fill="#fff" xmlns="http://www.w3.org/2000/svg"><g>
@@ -1704,7 +1714,7 @@ function convReply(said){
 const G={on:!/[?&]noguide\b/.test(location.search),quick:false,sent:false,done:false,timer:null,key:''};
 function guideReset(){ G.on=!/[?&]noguide\b/.test(location.search); G.quick=false; G.sent=false; G.done=false; G.key=''; }
 function guideStep(){
-  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')) return null;
+  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')||ackOpen()) return null;
   const helpIdx=S.qa.findIndex(q=>q.icon==='help');
   switch(S.p){
     case 'splash': return {t:'[data-a="p-yes"]',m:'You are Samantha, a Deaf patient in the ER. Tap <b>Yes</b> to begin.',side:'right'};
@@ -1815,6 +1825,16 @@ const Guard = (() => {
 })();
 
 function guardNote(t){ const n=$('#gnote'); n.textContent=t; n.hidden=false; clearTimeout(guardNote.t); guardNote.t=setTimeout(()=>{ n.hidden=true; },7000); }
+const ACK={
+  patient:{t:'Before you start',b:'<p>AI translation helps you follow what’s happening and ask everyday questions while you wait for your interpreter.</p><p><b>Don’t use it to give consent or to talk through a diagnosis or treatment decision.</b> For those, wait for a certified interpreter, in person or by video (VRI). You have the right to one.</p>'},
+  provider:{t:'Keep Samantha in the loop',b:'<p>Use AI translation for everyday conversation while she waits for her interpreter: what’s happening, what’s next, and how long it will take.</p><p><b>For consent, diagnoses and treatment decisions, wait for a certified interpreter</b>, in person or by video (VRI).</p>'}};
+function ackOpen(){ return !$('#pvAck').hidden; }
+function ackCheck(){
+  const side=S.view==='provider'?(S.v==='live'?'provider':null):(S.p==='live'?'patient':null);
+  const pa=$('#pvAck');
+  if(!side||ACK[side].done){ if(ackOpen()) pa.hidden=true; return; }
+  if(ackOpen()&&pa.dataset.side===side) return; pa.dataset.side=side; $('#pvAckT').textContent=ACK[side].t; $('#pvAckB').innerHTML=ACK[side].b;
+  pa.hidden=false; setTimeout(()=>$('#pvAckBtn').focus(),30); }
 let S;
 function fresh(prev){
   const prefs={}; for(const k in PREF) prefs[k]={...PREF[k],sel:[...PREF[k].sel]};
@@ -1885,6 +1905,7 @@ function isNew(m,key){ return m.id>(S.seen[key]||0); }
 /* ---------- render ---------- */
 function show(){
   $$('#stage>.screen').forEach(e=>e.hidden=true);
+  ackCheck();
   if(S.view==='patient'){
     const main=['home','live','interp','vriStart','vriCall'];
     if(main.includes(S.p)){ $('#p-main').hidden=false; main.forEach(k=>$('#p-'+k).hidden=S.p!==k); }
@@ -2128,7 +2149,7 @@ function resetAuto(){ clearTimeout(autoTimer); autoTimer=null; }
 function patientCanHear(){ return S.view==='patient'&&['home','live'].includes(S.p)&&S.setupDone&&!S.overlay; }
 function tick(){
   if(window.RELAY_EMBED&&(S.view==='provider'||S.step>=3)) return;
-  if(S.busy||autoTimer||S.replyPending||S.wt||S.liveMode) return; const st=SCRIPT[S.step]; if(!st) return; const gen=S.gen;
+  if(S.busy||autoTimer||S.replyPending||S.wt||S.liveMode||(ackCheck(),ackOpen())||(S.view==='patient'&&!ACK.patient.done)) return; const st=SCRIPT[S.step]; if(!st) return; const gen=S.gen;
   if(S.view==='patient'&&st.who==='doctor'&&patientCanHear()){
     autoTimer=setTimeout(()=>{ autoTimer=null; if(gen!==S.gen||S.busy||SCRIPT[S.step]!==st) return; if(patientCanHear()) runDoctor(st); else tick(); }, S.step===0?2200:1400);
   } else if(S.view==='provider'&&S.v==='live'&&st.who==='patient'&&!S.overlay){
@@ -2419,6 +2440,8 @@ if(window.RELAY_EMBED){
   let credSent=false; setInterval(()=>{ if(!credSent&&SS.credits===false){ credSent=true; try{ parent.postMessage({type:'relay-credits'},'*'); }catch(e){} } },1000);
   try{ parent.postMessage({type:'relay-embed-ready'},'*'); }catch(e){}
 }
+$('#pvAckBtn').addEventListener('click',()=>{ const pa=$('#pvAck'); ACK[pa.dataset.side].done=true; pa.hidden=true; const i=$(pa.dataset.side==='provider'?'#vInput':'#draft'); if(i) i.focus({preventScroll:true}); tick(); });
+$('#pvAck').addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault(); $('#pvAckBtn').focus(); } });
 { const br=document.querySelector('.bar .brand'); if(br){ const h=document.createElement('a'); h.className='homebtn'; h.href='./'; h.title='Back to the start'; h.innerHTML='<span class="ms" aria-hidden="true">home</span><span>Home</span>'; br.appendChild(h); } }
 /* 3D intro: the model flies into the patient screen, then the prototype takes over on the patient side */
 (function(){ const it=$('#intro'); if(!it) return;

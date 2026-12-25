@@ -104,6 +104,42 @@ rep('.intro small{color:#8fa6b6;font-size:14px}','.intro small{color:#8fa6b6;fon
 '.wt-note{margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#eff2f4;color:#065381;font:500 18px/1.4 var(--font)}\n'
 '.wt-note .ms{font-size:24px;flex:none}')
 
+# ---- a pop-up people must acknowledge before using Live Conversation, on each side ----
+rep('<div class="gnote" id="gnote" role="status" aria-live="polite" hidden></div>',
+'<div class="gnote" id="gnote" role="status" aria-live="polite" hidden></div>\n'
+'<div class="pvack" id="pvAck" hidden><div class="pvack-card" role="alertdialog" aria-modal="true" aria-labelledby="pvAckT" aria-describedby="pvAckB">'
+'<span class="pvack-ic ms" aria-hidden="true">info</span><h2 id="pvAckT"></h2><div id="pvAckB"></div>'
+'<button class="pvack-btn" id="pvAckBtn">I understand</button></div></div>')
+rep('.gnote[hidden]{display:none}','.gnote[hidden]{display:none}\n'
+'.pvack{position:fixed;inset:0;z-index:9500;display:grid;place-items:center;padding:24px;background:rgba(0,20,33,.6)}\n'
+'.pvack[hidden]{display:none}\n'
+'.pvack-card{width:min(560px,100%);box-sizing:border-box;padding:32px 34px 30px;border-radius:24px;background:#fff;color:#00314f;font-family:var(--font);box-shadow:0 24px 60px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:14px}\n'
+'.pvack-ic{width:52px;height:52px;border-radius:26px;background:#eff2f4;color:#065381;display:grid;place-items:center;font-size:30px}\n'
+'.pvack-card h2{margin:4px 0 0;font:700 28px/1.2 var(--font)}\n'
+'.pvack-card p{margin:0 0 10px;font:400 18px/1.5 var(--font);color:#065381}\n'
+'.pvack-card p b{color:#00314f}\n'
+'.pvack-btn{align-self:flex-end;margin-top:6px;height:52px;padding:0 30px;border:0;border-radius:16px;background:linear-gradient(90deg,#00314f,#065381);color:#fff;font:700 18px var(--font);cursor:pointer}\n'
+'.pvack-btn:focus-visible{outline:3px solid #0f99d0;outline-offset:3px}')
+rep("let S;","""const ACK={
+  patient:{t:'Before you start',b:'<p>AI translation helps you follow what’s happening and ask everyday questions while you wait for your interpreter.</p><p><b>Don’t use it to give consent or to talk through a diagnosis or treatment decision.</b> For those, wait for a certified interpreter, in person or by video (VRI). You have the right to one.</p>'},
+  provider:{t:'Keep Samantha in the loop',b:'<p>Use AI translation for everyday conversation while she waits for her interpreter: what’s happening, what’s next, and how long it will take.</p><p><b>For consent, diagnoses and treatment decisions, wait for a certified interpreter</b>, in person or by video (VRI).</p>'}};
+function ackOpen(){ return !$('#pvAck').hidden; }
+function ackCheck(){
+  const side=S.view==='provider'?(S.v==='live'?'provider':null):(S.p==='live'?'patient':null);
+  const pa=$('#pvAck');
+  if(!side||ACK[side].done){ if(ackOpen()) pa.hidden=true; return; }
+  if(ackOpen()&&pa.dataset.side===side) return; pa.dataset.side=side; $('#pvAckT').textContent=ACK[side].t; $('#pvAckB').innerHTML=ACK[side].b;
+  pa.hidden=false; setTimeout(()=>$('#pvAckBtn').focus(),30); }
+let S;""")
+rep('function show(){\n  $$(\'#stage>.screen\').forEach(e=>e.hidden=true);',
+'function show(){\n  $$(\'#stage>.screen\').forEach(e=>e.hidden=true);\n  ackCheck();')
+# Dr. Cain waits until the pop-up is acknowledged, and the guide bubble stays hidden behind it
+rep("  if(S.busy||autoTimer||S.replyPending||S.wt||S.liveMode) return; const st=SCRIPT[S.step];","  if(S.busy||autoTimer||S.replyPending||S.wt||S.liveMode||(ackCheck(),ackOpen())||(S.view===\x27patient\x27&&!ACK.patient.done)) return; const st=SCRIPT[S.step];")
+rep("  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')) return null;","  if(!G.on||G.done||WT.on||S.view!=='patient'||S.overlay||$('#intro')||$('#story')||ackOpen()) return null;")
+rep("setAspect(true); setInterval(guideTick,300);","setAspect(true); setInterval(guideTick,300);\n"
+"$('#pvAckBtn').addEventListener('click',()=>{ const pa=$('#pvAck'); ACK[pa.dataset.side].done=true; pa.hidden=true; const i=$(pa.dataset.side==='provider'?'#vInput':'#draft'); if(i) i.focus({preventScroll:true}); tick(); });\n"
+"$('#pvAck').addEventListener('keydown',e=>{ if(e.key==='Tab'){ e.preventDefault(); $('#pvAckBtn').focus(); } });")
+
 # ---- embed start-up ----
 rep("setAspect(true); setInterval(guideTick,300);","""setAspect(true); setInterval(guideTick,300);
 if(window.RELAY_EMBED){
