@@ -99,8 +99,8 @@ rep('<span class="ib-t"><b>Try just the Live Conversation</b>','<span class="ib-
 rep('</small></span></a></div>','</small></span></a></div><p class="intro-note"><span class="ms" aria-hidden="true">info</span><span>'+NOTE+'</span></p>')
 rep('<p class="wt-text" id="wtText" aria-live="polite"></p></div>','<p class="wt-text" id="wtText" aria-live="polite"></p><p class="wt-note"><span class="ms" aria-hidden="true">info</span><span>'+NOTE_WT+'</span></p></div>')
 rep('.intro small{color:#8fa6b6;font-size:14px}','.intro small{color:#8fa6b6;font-size:14px}\n'
-'.intro .intro-note{margin:0;display:flex;gap:10px;align-items:flex-start;width:min(460px,100%);box-sizing:border-box;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e3edf3;font:400 15px/1.45 var(--font);max-width:none}\n'
-'.intro-note .ms{font-size:22px;color:#7fd3f5;flex:none}\n'
+'.intro .intro-note{margin:4px 0 0;display:flex;gap:10px;align-items:flex-start;width:min(460px,100%);box-sizing:border-box;padding:2px 0 2px 14px;border-left:3px solid #7fd3f5;background:none;color:#c9d6df;font:400 15px/1.5 var(--font);max-width:none}\n'
+'.intro-note .ms{display:none}\n'
 '.wt-note{margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#eff2f4;color:#065381;font:500 18px/1.4 var(--font)}\n'
 '.wt-note .ms{font-size:24px;flex:none}')
 
