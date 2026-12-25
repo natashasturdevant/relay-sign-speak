@@ -92,6 +92,18 @@ rep("$('#gdDone').hidden=!st.end;","$('#gdDone').hidden=!st.end; $('#gdLive').hi
 rep("setAspect(true); setInterval(guideTick,300);","setAspect(true); setInterval(guideTick,300);\n"
 "{ const br=document.querySelector('.bar .brand'); if(br){ const h=document.createElement('a'); h.className='homebtn'; h.href='./'; h.title='Back to the start'; h.innerHTML='<span class=\"ms\" aria-hidden=\"true\">home</span><span>Home</span>'; br.appendChild(h); } }")
 
+# ---- visible note on what AI translation is for (start page and walkthrough) ----
+NOTE_WT='AI translation is for everyday conversation. For consent, diagnoses and medical decisions, use a certified interpreter.'
+NOTE='AI translation is for everyday conversation, so patients always know what’s happening. For consent, diagnoses and medical decisions, always use a certified interpreter, in person or by video (VRI).'
+rep('<span class="ib-t"><b>Try just the Live Conversation</b>','<span class="ib-t"><b>Try just the Live Conversation</b>')
+rep('</small></span></a></div>','</small></span></a></div><p class="intro-note"><span class="ms" aria-hidden="true">info</span><span>'+NOTE+'</span></p>')
+rep('<p class="wt-text" id="wtText" aria-live="polite"></p></div>','<p class="wt-text" id="wtText" aria-live="polite"></p><p class="wt-note"><span class="ms" aria-hidden="true">info</span><span>'+NOTE_WT+'</span></p></div>')
+rep('.intro small{color:#8fa6b6;font-size:14px}','.intro small{color:#8fa6b6;font-size:14px}\n'
+'.intro .intro-note{margin:0;display:flex;gap:10px;align-items:flex-start;width:min(460px,100%);box-sizing:border-box;padding:14px 16px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);color:#e3edf3;font:400 15px/1.45 var(--font);max-width:none}\n'
+'.intro-note .ms{font-size:22px;color:#7fd3f5;flex:none}\n'
+'.wt-note{margin:0;display:flex;gap:10px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#eff2f4;color:#065381;font:500 18px/1.4 var(--font)}\n'
+'.wt-note .ms{font-size:24px;flex:none}')
+
 # ---- embed start-up ----
 rep("setAspect(true); setInterval(guideTick,300);","""setAspect(true); setInterval(guideTick,300);
 if(window.RELAY_EMBED){
