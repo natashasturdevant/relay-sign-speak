@@ -52,6 +52,17 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .intro-go{align-self:flex-start;margin-top:clamp(4px,1vh,12px);display:inline-flex;align-items:center;gap:10px;height:56px;padding:0 26px;border:0;border-radius:28px;background:#0f99d0;color:#fff;font:600 19px var(--font);cursor:pointer}
 .intro-go:hover{background:#1aa9e2}.intro-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .intro small{color:#8fa6b6;font-size:14px}
+.intro-btns{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:clamp(4px,1vh,12px);width:min(460px,100%)}
+.intro .intro-go{height:auto;min-height:64px;padding:12px 26px;margin-top:0;text-decoration:none;gap:16px;justify-content:space-between;min-width:min(400px,100%)}
+.ib-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}
+.ib-t b{font:700 19px var(--font)}
+.intro .ib-t small{font:500 14px var(--font);color:rgba(255,255,255,.85)}
+.intro .intro-go.alt{background:#7fd3f5;color:#00314f}
+.intro .intro-go.alt:hover{background:#9fdef8}
+.intro .intro-go.alt .ib-t small{color:#0a4a73}
+.homebtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:19px;background:rgba(255,255,255,.1);color:#fff;font:600 15px var(--font);text-decoration:none;margin-left:6px}
+.homebtn:hover{background:rgba(255,255,255,.18)}.homebtn .ms{font-size:20px}
+.gd-live{height:50px;padding:0 22px;font-size:17px;text-decoration:none;background:#7fd3f5;border:0;color:#00314f}
 .intro-cap{display:flex;flex-direction:column;gap:8px}
 .intro .intro-consent{font-size:12.5px;line-height:1.5;color:#7f97a8;max-width:52ch}
 .intro-consent a{color:#a9c6d8;text-decoration:underline}.intro-consent a:hover{color:#fff}
@@ -864,9 +875,9 @@ body.embed #acol [data-a="go-home"]{visibility:hidden}
       <div class="intro-logo" id="introLogo"></div>
       <h1>A two-sided tablet for the ER</h1>
       <p>Samantha, who is Deaf, uses one side. Her care team uses the other. Relay turns her signing into English and the doctor’s words into ASL, powered by Sign-Speak.</p>
-      <button class="intro-go" id="introGo">Start as Samantha<span class="ms">arrow_forward</span></button>
+      <div class="intro-btns"><button class="intro-go" id="introGo"><span class="ib-t"><b>Try the guided demo</b><small>Walk through a night in the ER as Samantha</small></span><span class="ms">arrow_forward</span></button><a class="intro-go alt" id="introLive" href="../live-conversation-relay-signspeak/"><span class="ib-t"><b>Try just the Live Conversation</b><small>Patient and doctor, powered by Sign-Speak</small></span><span class="ms">forum</span></a></div>
       <div class="intro-cap"><small>Use Chrome and allow the camera and microphone</small>
-      <small class="intro-consent">By tapping Start, you agree that your signing and voice are sent to <span style="white-space:nowrap">Sign-Speak</span> to be translated, and may be kept under their <a href="https://sign-speak.com/legal/customer" target="_blank" rel="noopener">Terms</a> and <a href="https://sign-speak.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Rather not? You can type instead.</small></div>
+      <small class="intro-consent">By starting either demo, you agree that your signing and voice are sent to <span style="white-space:nowrap">Sign-Speak</span> to be translated, and may be kept under their <a href="https://sign-speak.com/legal/customer" target="_blank" rel="noopener">Terms</a> and <a href="https://sign-speak.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Rather not? You can type instead.</small></div>
     </div>
   </div>
   <div class="story" id="story" hidden role="status" aria-live="polite"><p class="s-eye">2:00 AM · Emergency department</p><p class="s-main">You walk up to the front desk at the ER.<br>They hand you this tablet.</p><span class="s-tap">Tap to continue</span></div>
@@ -1177,7 +1188,7 @@ body.embed #acol [data-a="go-home"]{visibility:hidden}
 
   <div id="overlay" class="ov" hidden></div>
   <div class="gd-ring" id="gdRing" hidden></div>
-  <div class="gd-bubble" id="gdBubble" hidden role="status" aria-live="polite"><p id="gdText"></p><div class="gd-prog" id="gdProg" hidden aria-hidden="true"><i></i></div><div class="gd-act"><button class="gd-skip" id="gdSkip" data-a="gd-skip">Skip guide</button><button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button></div></div>
+  <div class="gd-bubble" id="gdBubble" hidden role="status" aria-live="polite"><p id="gdText"></p><div class="gd-prog" id="gdProg" hidden aria-hidden="true"><i></i></div><div class="gd-act"><button class="gd-skip" id="gdSkip" data-a="gd-skip">Skip guide</button><a class="btn gd-live" id="gdLive" href="../live-conversation-relay-signspeak/" hidden>Try the Live Conversation demo</a><button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button></div></div>
   <div id="wt" class="wt" hidden role="dialog" aria-label="Walkthrough">
     <div class="wt-hole" id="wtHole"></div>
     <div class="wt-card" id="wtCard"><div class="wt-tile" id="wtTile" title="Tap to replay"><video muted playsinline preload="auto"></video><video muted playsinline preload="auto"></video><div class="afs" hidden><div class="hand"><img alt=""><b></b></div><div class="w"></div></div><span class="wt-asl">ASL</span></div><p class="wt-text" id="wtText" aria-live="polite"></p></div>
@@ -1708,7 +1719,7 @@ function guideStep(){
         if(go&&!go.hidden) return {t:'#ssGo',m:(SS.state==='signing'||SS.state==='rec')?'Sign now. Tap <b>Done signing</b> when you finish.':'Now ask your question in ASL. Tap <b>Start signing</b> and sign it (try “WHY DRAW BLOOD?”). You can also type it.',side:'right'};
         return {t:'#selfView',m:'Sign your question to the camera, or type it in the box.',side:'right'}; }
       if(busy) return {t:'#astage',m:'As Dr. Cain talks, an ASL avatar translates for him.',side:'right',prog:'reply'};
-      return {t:null,m:'That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. To be the doctor, tap <b>Provider</b> at the top.',end:true}; }
+      return {t:null,m:'That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. Or play with both sides, patient and doctor, in the <b>Live Conversation demo</b>.',end:true}; }
   }
   return null;
 }
@@ -1733,7 +1744,7 @@ function guideTick(){
   const key=S.p+'|'+st.m; const el=st.t?$(st.t):null;
   if(st.t&&(!el||!el.offsetParent)){ b.hidden=true; r.hidden=true; return; }
   const fresh=key!==G.key;
-  if(fresh){ G.key=key; $('#gdText').innerHTML=st.m; $('#gdDone').hidden=!st.end; $('#gdSkip').hidden=!!st.end; }
+  if(fresh){ G.key=key; $('#gdText').innerHTML=st.m; $('#gdDone').hidden=!st.end; $('#gdLive').hidden=!st.end; $('#gdSkip').hidden=!!st.end; }
   guideProg(st,fresh);
   b.hidden=false;
   if(!el){ r.hidden=true; b.style.left=(960-b.offsetWidth/2)+'px'; b.style.top=($('#stage').offsetHeight-b.offsetHeight-60)+'px'; b.className='gd-bubble mid'; return; }
@@ -2400,6 +2411,7 @@ if(window.RELAY_EMBED){
   let credSent=false; setInterval(()=>{ if(!credSent&&SS.credits===false){ credSent=true; try{ parent.postMessage({type:'relay-credits'},'*'); }catch(e){} } },1000);
   try{ parent.postMessage({type:'relay-embed-ready'},'*'); }catch(e){}
 }
+{ const br=document.querySelector('.bar .brand'); if(br){ const h=document.createElement('a'); h.className='homebtn'; h.href='./'; h.title='Back to the start'; h.innerHTML='<span class="ms" aria-hidden="true">home</span><span>Home</span>'; br.appendChild(h); } }
 /* 3D intro: the model flies into the patient screen, then the prototype takes over on the patient side */
 (function(){ const it=$('#intro'); if(!it) return;
   if(/[?&]skipintro\b/.test(location.search)){ it.remove(); $('#story').remove(); return; }

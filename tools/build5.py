@@ -59,6 +59,32 @@ rep("const aw=area.clientWidth-24, ah=area.clientHeight-24;","const pad=window.R
 rep("const WT={i:0,on:false,tok:0,timer:null,front:0};","""WT_STEPS.splice(0,WT_STEPS.length,...['.hconv','#qa','.vcard','.ireq'].map(t=>WT_STEPS.find(x=>x.t===t&&!x.sub)).filter(Boolean));
 const WT={i:0,on:false,tok:0,timer:null,front:0};""")
 
+# ---- one link, two demos: choice on the intro, a Home button, and a pointer to the Live Conversation demo at the end ----
+LIVE='../live-conversation-relay-signspeak/'
+rep('<button class="intro-go" id="introGo">Start as Samantha<span class="ms">arrow_forward</span></button>',
+'<div class="intro-btns"><button class="intro-go" id="introGo"><span class="ib-t"><b>Try the guided demo</b><small>Walk through a night in the ER as Samantha</small></span><span class="ms">arrow_forward</span></button>'
+'<a class="intro-go alt" id="introLive" href="'+LIVE+'"><span class="ib-t"><b>Try just the Live Conversation</b><small>Patient and doctor, powered by Sign-Speak</small></span><span class="ms">forum</span></a></div>')
+rep('By tapping Start, you agree','By starting either demo, you agree')
+rep('.intro small{color:#8fa6b6;font-size:14px}','.intro small{color:#8fa6b6;font-size:14px}\n'
+'.intro-btns{display:flex;flex-direction:column;align-items:stretch;gap:14px;margin-top:clamp(4px,1vh,12px);width:min(460px,100%)}\n'
+'.intro .intro-go{height:auto;min-height:64px;padding:12px 26px;margin-top:0;text-decoration:none;gap:16px;justify-content:space-between;min-width:min(400px,100%)}\n'
+'.ib-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left}\n'
+'.ib-t b{font:700 19px var(--font)}\n'
+'.intro .ib-t small{font:500 14px var(--font);color:rgba(255,255,255,.85)}\n'
+'.intro .intro-go.alt{background:#7fd3f5;color:#00314f}\n'
+'.intro .intro-go.alt:hover{background:#9fdef8}\n'
+'.intro .intro-go.alt .ib-t small{color:#0a4a73}\n'
+'.homebtn{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px 0 10px;border-radius:19px;background:rgba(255,255,255,.1);color:#fff;font:600 15px var(--font);text-decoration:none;margin-left:6px}\n'
+'.homebtn:hover{background:rgba(255,255,255,.18)}.homebtn .ms{font-size:20px}\n'
+'.gd-live{height:50px;padding:0 22px;font-size:17px;text-decoration:none;background:#7fd3f5;border:0;color:#00314f}')
+rep('<button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button>',
+'<a class="btn gd-live" id="gdLive" href="'+LIVE+'" hidden>Try the Live Conversation demo</a><button class="btn s gd-done" id="gdDone" data-a="gd-done" hidden>Done</button>')
+rep("That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. To be the doctor, tap <b>Provider</b> at the top.",
+"That’s Relay. Keep the conversation going: sign or type anything and Dr. Cain answers in ASL. Or play with both sides, patient and doctor, in the <b>Live Conversation demo</b>.")
+rep("$('#gdDone').hidden=!st.end;","$('#gdDone').hidden=!st.end; $('#gdLive').hidden=!st.end;")
+rep("setAspect(true); setInterval(guideTick,300);","setAspect(true); setInterval(guideTick,300);\n"
+"{ const br=document.querySelector('.bar .brand'); if(br){ const h=document.createElement('a'); h.className='homebtn'; h.href='./'; h.title='Back to the start'; h.innerHTML='<span class=\"ms\" aria-hidden=\"true\">home</span><span>Home</span>'; br.appendChild(h); } }")
+
 # ---- embed start-up ----
 rep("setAspect(true); setInterval(guideTick,300);","""setAspect(true); setInterval(guideTick,300);
 if(window.RELAY_EMBED){
