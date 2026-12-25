@@ -53,7 +53,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px soli
 .intro-go:hover{background:#1aa9e2}.intro-go:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .intro small{color:#8fa6b6;font-size:14px}
 .intro-btns{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-top:clamp(4px,1vh,12px);width:min(460px,100%)}
-.intro .intro-go{height:auto;min-height:75px;margin-top:0;padding:12px 28px;gap:16px;justify-content:space-between;border-radius:16px;background:#fff;border:2px solid #e5eaed;color:#00314f;text-decoration:none;box-sizing:border-box}
+.intro .intro-go{align-self:stretch;height:auto;min-height:75px;margin-top:0;padding:12px 28px;gap:16px;justify-content:space-between;border-radius:16px;background:#fff;border:2px solid #e5eaed;color:#00314f;text-decoration:none;box-sizing:border-box}
 .intro .intro-go:hover{background:#eff2f4}
 .ib-t{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;flex:1}
 .ib-t b{font:700 20px/1.3 var(--font)}
@@ -879,7 +879,7 @@ body.embed #acol [data-a="go-home"]{visibility:hidden}
       <div class="intro-logo" id="introLogo"></div>
       <h1>A two-sided tablet for the ER</h1>
       <p>Samantha, who is Deaf, uses one side. Her care team uses the other. Relay turns her signing into English and the doctor’s words into ASL, powered by Sign-Speak.</p>
-      <div class="intro-btns"><button class="intro-go" id="introGo"><span class="ib-t"><b>Try the guided demo</b><small>Walk through a night in the ER as Samantha</small></span><span class="ms" aria-hidden="true">arrow_forward</span></button><a class="intro-go alt" id="introLive" href="../live-conversation-relay-signspeak/"><span class="ib-ic" aria-hidden="true"><span class="ms">sign_language</span></span><span class="ib-t"><b>Try just the Live Conversation</b><small>Patient and doctor, powered by Sign-Speak</small></span></a></div>
+      <div class="intro-btns"><button class="intro-go" id="introGo"><span class="ib-t"><b>Try the guided demo</b><small>Walk through a night in the ER as Samantha</small></span><span class="ms" aria-hidden="true">arrow_forward</span></button><a class="intro-go alt" id="introLive" href="../live-conversation-relay-signspeak/"><span class="ib-ic" aria-hidden="true"><span class="ms">sign_language</span></span><span class="ib-t"><b>Try just the Live Conversation</b><small>Sign-Speak turns the doctor’s words into ASL, and your signing into speech</small></span></a></div>
       <div class="intro-cap"><small>Use Chrome and allow the camera and microphone</small>
       <small class="intro-consent">By starting either demo, you agree that your signing and voice are sent to <span style="white-space:nowrap">Sign-Speak</span> to be translated, and may be kept under their <a href="https://sign-speak.com/legal/customer" target="_blank" rel="noopener">Terms</a> and <a href="https://sign-speak.com/legal/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Rather not? You can type instead.</small></div>
     </div>
