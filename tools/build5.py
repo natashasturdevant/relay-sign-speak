@@ -63,7 +63,7 @@ const WT={i:0,on:false,tok:0,timer:null,front:0};""")
 LIVE='../live-conversation-relay-signspeak/'
 rep('<button class="intro-go" id="introGo">Start as Samantha<span class="ms">arrow_forward</span></button>',
 '<div class="intro-btns"><button class="intro-go" id="introGo"><span class="ib-t"><b>Try the guided demo</b><small>Walk through a night in the ER as Samantha</small></span><span class="ms" aria-hidden="true">arrow_forward</span></button>'
-'<a class="intro-go alt" id="introLive" href="'+LIVE+'"><span class="ib-ic" aria-hidden="true"><span class="ms">sign_language</span></span><span class="ib-t"><b>Try just the Live Conversation</b><small>Sign-Speak turns the doctor’s words into ASL, and your signing into speech</small></span></a></div>')
+'<a class="intro-go alt" id="introLive" href="'+LIVE+'"><span class="ib-ic" aria-hidden="true"><span class="ms">sign_language</span></span><span class="ib-t"><b>Try just the Live Conversation</b><small>Sign-Speak turns the doctor’s speech into ASL, and your signing into speech</small></span></a></div>')
 rep('By tapping Start, you agree','By starting either demo, you agree')
 rep('.intro small{color:#8fa6b6;font-size:14px}','.intro small{color:#8fa6b6;font-size:14px}\n'
 '.intro-btns{display:flex;flex-direction:column;align-items:stretch;gap:16px;margin-top:clamp(4px,1vh,12px);width:min(460px,100%)}\n'
